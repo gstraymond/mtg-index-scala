@@ -21,3 +21,31 @@
           - size 200M
           - missingok
           - compress
+        scripts:
+          postrotate: "/usr/sbin/nginx -s reopen"
+  tasks:
+    # Debian's logrotate.service ships ProtectSystem=full, which mounts /usr read-only
+    # inside the service namespace. Rotating logs under /usr/share/nginx then fails with
+    # "Read-only file system" (EROFS). Grant write access to the nginx log dir only.
+    - name: Ensure logrotate.service drop-in directory exists
+      ansible.builtin.file:
+        path: /etc/systemd/system/logrotate.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Grant logrotate.service write access to /usr/share/nginx (ReadWritePaths)
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/logrotate.service.d/override.conf
+        content: |
+          [Service]
+          ReadWritePaths=/usr/share/nginx
+        owner: root
+        group: root
+        mode: '0644'
+      notify: daemon-reload logrotate
+
+  handlers:
+    - name: daemon-reload logrotate
+      ansible.builtin.command: systemctl daemon-reload

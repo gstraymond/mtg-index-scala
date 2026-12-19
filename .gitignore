@@ -23,3 +23,4 @@ gmail_password
 .bsp
 project/metals.sbt
 project/project
+/ansible/UPGRADE-PLAN.md
