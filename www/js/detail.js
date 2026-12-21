@@ -57,7 +57,9 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
   // Name line: set symbol + edition name.
   const titleRow = document.createElement('div');
   titleRow.className = 'detail-pub-title';
-  const icon = setSymbolImg(pub.stdEditionCode);
+  // Icon matches this printing's actual rarity (rarityCode), falling back to
+  // the set's highest-rarity symbol when that file is missing.
+  const icon = setSymbolImg(pub.stdEditionCode, pub.rarityCode);
   if (icon) titleRow.appendChild(icon);
   // Edition name is clickable: closes the dialog and searches the complete
   // edition (Set facet), mirroring the autocomplete edition selection.
