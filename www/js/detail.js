@@ -75,20 +75,17 @@ export function openDetails(card, opts = {}) {
   const facts = document.createElement('div');
   facts.className = 'detail-facts';
 
-  const cost = document.createElement('span');
-  cost.className = 'casting-cost';
-  cost.appendChild(renderCost(card.castingCost));
-  facts.appendChild(fact(t('castingCost'), cost));
+  const costFrag = renderCost(card.castingCost);
+  if (costFrag.childNodes.length) {
+    const cost = document.createElement('span');
+    cost.className = 'casting-cost';
+    cost.appendChild(costFrag);
+    facts.appendChild(fact(t('castingCost'), cost));
+  }
 
   if (card.type) facts.appendChild(fact(t('type'), card.type));
   if (card.power != null && card.toughness != null) {
     facts.appendChild(fact(t('powerToughness'), `${card.power} / ${card.toughness}`));
-  }
-  if (card.convertedManaCost != null) {
-    facts.appendChild(fact('CMC', String(card.convertedManaCost)));
-  }
-  if (card.colors && card.colors.length) {
-    facts.appendChild(fact(t('colors'), inlineText(card.colors)));
   }
   if (card.rarities && card.rarities.length) {
     facts.appendChild(fact(t('rarity'), inlineText(card.rarities)));
@@ -104,14 +101,8 @@ export function openDetails(card, opts = {}) {
   }
 
   // Attributes
-  if (card.artists && card.artists.length) {
-    panel.appendChild(section(t('artist'), inlineText(card.artists)));
-  }
   if (card.formats && card.formats.length) {
     panel.appendChild(section(t('formats'), inlineText(card.formats)));
-  }
-  if (card.abilities && card.abilities.length) {
-    panel.appendChild(section(t('abilities'), inlineText(card.abilities)));
   }
   if (card.land && card.land.length) {
     panel.appendChild(section(t('editions'), inlineText(card.land)));
@@ -119,8 +110,6 @@ export function openDetails(card, opts = {}) {
   if (card.special && card.special.length) {
     panel.appendChild(section('Special', inlineText(card.special)));
   }
-  if (card.layout) panel.appendChild(fact('Layout', card.layout));
-  if (card.side) panel.appendChild(fact('Side', card.side));
   if (card.loyalty) panel.appendChild(fact('Loyalty', card.loyalty));
 
   // Printings
