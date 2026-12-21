@@ -3,6 +3,7 @@ import { t } from './i18n.js';
 import { openModal, closeModal } from './modal.js';
 import { renderCost, renderDescription } from './mana.js';
 import { formatPrice, cardTitle, visiblePubs } from './results.js';
+import { setSymbolImg } from './setIcon.js';
 
 function section(label, node) {
   const wrap = document.createElement('div');
@@ -29,43 +30,6 @@ function inlineText(values, sep = ', ') {
   const span = document.createElement('span');
   span.textContent = (values || []).join(sep) || '—';
   return span;
-}
-
-// Set symbol shown to the left of each edition name (Android parity:
-// SetImageGetter loads sets/<stdEditionCode>/<rarityCode> from the app assets).
-// The backend precomputes the icon URL (editionImage); when it is missing or
-// fails we rebuild it from the std set code with the rarity fallback chain
-// M > R > S > U > C (same as autocomplete.js). Sets without a std code
-// (e.g. promotional Planechases) have no icon at all.
-function setIconImg(pub) {
-  const attempts = [];
-  if (pub.editionImage) attempts.push(pub.editionImage);
-  const code = pub.stdEditionCode;
-  if (code) {
-    const base = `https://raw.githubusercontent.com/mtg-search/pics/master/sets/${code}/`;
-    const rarities = [];
-    if (pub.rarityCode) rarities.push(pub.rarityCode);
-    for (const r of ['M', 'R', 'S', 'U', 'C']) {
-      if (!rarities.includes(r)) rarities.push(r);
-    }
-    for (const r of rarities) {
-      const url = base + r + '.gif';
-      if (!attempts.includes(url)) attempts.push(url);
-    }
-  }
-  if (!attempts.length) return null;
-  const img = document.createElement('img');
-  img.className = 'set-icon';
-  img.loading = 'lazy';
-  img.alt = '';
-  let i = 0;
-  img.src = attempts[0];
-  img.addEventListener('error', () => {
-    i += 1;
-    if (i < attempts.length) img.src = attempts[i];
-    else img.remove();
-  });
-  return img;
 }
 
 export function openDetails(card, opts = {}) {
@@ -175,7 +139,7 @@ export function openDetails(card, opts = {}) {
       // Name line: set symbol + edition name.
       const titleRow = document.createElement('div');
       titleRow.className = 'detail-pub-title';
-      const icon = setIconImg(pub);
+      const icon = setSymbolImg(pub.stdEditionCode);
       if (icon) titleRow.appendChild(icon);
       // Edition name is clickable: closes the dialog and searches the complete
       // edition (Set facet), mirroring the autocomplete edition selection.

@@ -2,6 +2,7 @@
 
 import { autocomplete } from './es.js';
 import { t } from './i18n.js';
+import { setSymbolImg } from './setIcon.js';
 
 export function attachAutocomplete(input, onSelect, onSearch, onClear) {
   const list = document.createElement('div');
@@ -73,23 +74,11 @@ export function attachAutocomplete(input, onSelect, onSearch, onClear) {
       title.className = 'autocomplete-title';
       title.textContent = item.title;
       option.appendChild(title);
-      // Editions with a set code show the set symbol (Android parity). The
-      // rarity fallback order mirrors SetImageGetter: M > R > S > U > C.
+      // Editions with a set code show the set symbol (Android parity: rarity
+      // priority M > R > S > U > C, built in setIcon.js).
       if (item.kind === 'edition' && item.code) {
-        const img = document.createElement('img');
-        img.className = 'set-icon';
-        img.loading = 'lazy';
-        img.alt = '';
-        const rarities = ['M', 'R', 'S', 'U', 'C'];
-        let ri = 0;
-        const base = `https://raw.githubusercontent.com/mtg-search/pics/master/sets/${item.code}/`;
-        img.src = base + rarities[ri] + '.gif';
-        img.addEventListener('error', () => {
-          ri += 1;
-          if (ri < rarities.length) img.src = base + rarities[ri] + '.gif';
-          else img.remove();
-        });
-        option.insertBefore(img, title);
+        const icon = setSymbolImg(item.code);
+        if (icon) option.insertBefore(icon, title);
       }
       // Cards show their type line; editions are labelled; tokens stay plain.
       let meta = null;
