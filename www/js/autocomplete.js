@@ -120,7 +120,9 @@ export function attachAutocomplete(input, onCommit, onClear) {
       // Ignore stale responses if the input changed meanwhile.
       if (input.value.trim() !== q) return;
       items = results;
-      active = items.length ? 0 : -1;
+      // No item is pre-highlighted: Enter must search the typed text, not the
+      // first suggestion. Arrow keys highlight an item before committing it.
+      active = -1;
       render();
     } catch {
       close();
@@ -149,7 +151,12 @@ export function attachAutocomplete(input, onCommit, onClear) {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (active >= 0 && items[active]) commit(items[active]);
-      else onCommit(input.value);
+      else {
+        // Searching the typed text: close the dropdown (commit() already does
+        // it for the suggestion path; the Search button closes it via blur).
+        close();
+        onCommit(input.value);
+      }
     } else if (e.key === 'Escape') {
       close();
     }
