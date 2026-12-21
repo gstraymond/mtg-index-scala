@@ -4,11 +4,30 @@ let overlay = null;
 let images = [];
 let index = 0;
 
+// The pics repo usually stores 672×936 images, but a few printings are only
+// 223×310. When shown enlarged in the lightbox, zoom the small ones ×2.
+const SMALL_WIDTH = 400;
+
+function applyZoom(img) {
+  const small = img.naturalWidth > 0 && img.naturalWidth < SMALL_WIDTH;
+  img.classList.toggle('zoomed', small);
+  if (small) {
+    img.style.width = `${img.naturalWidth * 2}px`;
+    img.style.height = `${img.naturalHeight * 2}px`;
+  } else {
+    img.style.width = '';
+    img.style.height = '';
+  }
+}
+
 function render() {
   const imgWrap = overlay.querySelector('.lightbox-img');
   const counter = overlay.querySelector('.lightbox-count');
   const img = imgWrap.querySelector('img');
   if (!images.length) return;
+  img.classList.remove('zoomed');
+  img.style.width = '';
+  img.style.height = '';
   img.src = images[index];
   counter.textContent = `${index + 1} / ${images.length}`;
   overlay.querySelector('.lightbox-prev').disabled = index <= 0;
@@ -70,6 +89,7 @@ export function openGallery(card, focusSrc = null) {
   const imgWrap = document.createElement('div');
   imgWrap.className = 'lightbox-img';
   const img = document.createElement('img');
+  img.addEventListener('load', () => applyZoom(img));
   imgWrap.appendChild(img);
   overlay.appendChild(imgWrap);
 

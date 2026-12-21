@@ -698,6 +698,10 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
+/* Small-resolution printings (223×310) are zoomed ×2 by JS in the lightbox;
+   object-fit keeps the aspect when the viewport caps the size. */
+.lightbox-img img.zoomed { object-fit: contain; }
+
 .lightbox-nav {
   display: flex;
   gap: 12px;
