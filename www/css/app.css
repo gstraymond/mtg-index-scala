@@ -6,13 +6,35 @@
   --border: #e2e5ea;
   --text: #1c2330;
   --muted: #667085;
-  --accent: #5b4a9e;          /* MTG-ish violet */
-  --accent-text: #ffffff;
-  --accent-soft: #ece9f8;
+  --accent: #b89749;          /* Android app accent (gold) */
+  --accent-text: #1c2330;     /* dark text on the gold accent */
+  --accent-soft: #f4ecd9;     /* pale gold for soft backgrounds / hovers */
+  --chip-hover: #e9dfc4;
+  --badge-type-bg: #eef2f6;
+  --badge-type-text: #3b4757;
+  --badge-pt-bg: #fdf2e7;
+  --badge-pt-text: #9a5b1f;
   --danger: #b42318;
   --radius: 10px;
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06);
   --header-h: auto;
+}
+
+/* Dark theme — data-theme is set by JS (saved choice, else OS preference) */
+[data-theme="dark"] {
+  --bg: #0f141b;
+  --panel: #171d26;
+  --border: #2a323d;
+  --text: #e7eaf0;
+  --muted: #98a2b0;
+  --accent-soft: #2c2413;
+  --chip-hover: #33291a;
+  --badge-type-bg: #232a34;
+  --badge-type-text: #c2cbd6;
+  --badge-pt-bg: #33291a;
+  --badge-pt-text: #d8a548;
+  --danger: #e0564b;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 * { box-sizing: border-box; }
@@ -135,6 +157,26 @@ button { font: inherit; cursor: pointer; }
   opacity: 1;
 }
 
+/* Theme toggle: both icons always visible, the inactive one greyed out */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+}
+
+.theme-icon {
+  font-size: 19px;
+  line-height: 1;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.theme-icon.active {
+  filter: none;
+  opacity: 1;
+}
+
 /* ---------- Layout ---------- */
 
 .main {
@@ -175,7 +217,7 @@ button { font: inherit; cursor: pointer; }
   font-size: 13px;
 }
 
-.filter-chip:hover { background: #ddd6f2; }
+.filter-chip:hover { background: var(--chip-hover); }
 
 .filter-chip-x { font-weight: 700; }
 
@@ -399,8 +441,8 @@ button { font: inherit; cursor: pointer; }
   color: var(--accent);
 }
 
-.badge-type { background: #eef2f6; color: #3b4757; }
-.badge-pt { background: #fdf2e7; color: #9a5b1f; }
+.badge-type { background: var(--badge-type-bg); color: var(--badge-type-text); }
+.badge-pt { background: var(--badge-pt-bg); color: var(--badge-pt-text); }
 
 .btn-details {
   margin-left: auto;

@@ -13,6 +13,16 @@
   <meta property="og:image" content="https://mtg-search.com/img/logo.png" />
   <meta property="og:description" content="Powerful and fast search engine for Magic: The Gathering cards" />
 
+  <script>
+    // Set the color theme before first paint: saved manual choice, else OS preference.
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = (saved === 'dark' || saved === 'light')
+        ? saved
+        : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
@@ -33,6 +43,10 @@
         <button id="lang-btn" type="button" class="btn lang-toggle" aria-label="Language" title="Language">
           <span class="lang-flag" data-lang="en">🇺🇸</span>
           <span class="lang-flag" data-lang="fr">🇫🇷</span>
+        </button>
+        <button id="theme-btn" type="button" class="btn theme-toggle" aria-label="Theme" title="Theme">
+          <span class="theme-icon" data-theme="light">☀️</span>
+          <span class="theme-icon" data-theme="dark">🌙</span>
         </button>
       </div>
     </div>

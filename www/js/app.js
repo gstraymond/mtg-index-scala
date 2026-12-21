@@ -37,6 +37,7 @@ function init() {
   els.searchBtn = $('search-btn');
   els.facetsToggle = $('facets-toggle');
   els.langBtn = $('lang-btn');
+  els.themeBtn = $('theme-btn');
   els.filterBar = $('filter-bar');
   els.facets = $('facets');
   els.results = $('results');
@@ -67,6 +68,8 @@ function init() {
   });
 
   els.langBtn.addEventListener('click', toggleLang);
+  els.themeBtn.addEventListener('click', toggleTheme);
+  initTheme();
 
   // Infinite scroll: load the next batch when the bottom sentinel enters the viewport.
   const sentinel = new IntersectionObserver((entries) => {
@@ -85,6 +88,8 @@ function applyChromeText() {
   // Language toggle: both flags stay visible, the inactive one is greyed out.
   els.langBtn.title = t('language');
   els.langBtn.setAttribute('aria-label', t('language'));
+  els.themeBtn.title = t('theme');
+  els.themeBtn.setAttribute('aria-label', t('theme'));
   for (const flag of els.langBtn.querySelectorAll('.lang-flag')) {
     flag.classList.toggle('active', flag.dataset.lang === state.lang);
   }
@@ -97,6 +102,32 @@ function toggleLang() {
   applyChromeText();
   if (lastData) renderFacetsAndResults();
   renderFilterBar();
+}
+
+// Theme toggle: flip data-theme, persist the manual choice, sync the icons.
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('theme', next);
+  applyThemeUI(next);
+}
+
+// data-theme is already set by the inline head script (saved choice, else OS).
+// Here we sync the toggle icons and follow OS changes while there is no manual choice.
+function initTheme() {
+  applyThemeUI(document.documentElement.dataset.theme);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!localStorage.getItem('theme')) {
+      document.documentElement.dataset.theme = e.matches ? 'dark' : 'light';
+      applyThemeUI(document.documentElement.dataset.theme);
+    }
+  });
+}
+
+function applyThemeUI(theme) {
+  for (const icon of els.themeBtn.querySelectorAll('.theme-icon')) {
+    icon.classList.toggle('active', icon.dataset.theme === theme);
+  }
 }
 
 function commitText(value) {
