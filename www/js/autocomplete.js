@@ -28,6 +28,7 @@ export function attachAutocomplete(input, onCommit, onClear) {
   clearX.addEventListener('click', () => {
     input.value = '';
     updateClear();
+    cancelPending();
     close();
     if (onClear) onClear();
   });
@@ -43,12 +44,23 @@ export function attachAutocomplete(input, onCommit, onClear) {
   let items = [];
   let active = -1;
   let timer = null;
+  // Bumped whenever a search is committed, so a late autocomplete response
+  // does not reopen the dropdown after the search.
+  let gen = 0;
 
   function close() {
     list.hidden = true;
     list.textContent = '';
     items = [];
     active = -1;
+  }
+
+  // Cancel any pending debounce and invalidate in-flight suggestions, so the
+  // dropdown never reappears after a search is committed.
+  function cancelPending() {
+    gen++;
+    clearTimeout(timer);
+    timer = null;
   }
 
   function render() {
@@ -105,6 +117,7 @@ export function attachAutocomplete(input, onCommit, onClear) {
       item.kind === 'card' && item.title.includes(' ') ? `"${item.title}"` : item.title;
     input.value = value;
     updateClear();
+    cancelPending();
     close();
     onCommit(value);
   }
@@ -115,10 +128,12 @@ export function attachAutocomplete(input, onCommit, onClear) {
       close();
       return;
     }
+    const myGen = gen;
     try {
       const results = await autocomplete(q);
-      // Ignore stale responses if the input changed meanwhile.
-      if (input.value.trim() !== q) return;
+      // Ignore stale responses: the input changed meanwhile, or a search was
+      // committed meanwhile (gen bumped) — the dropdown must stay closed.
+      if (myGen !== gen || input.value.trim() !== q) return;
       items = results;
       // No item is pre-highlighted: Enter must search the typed text, not the
       // first suggestion. Arrow keys highlight an item before committing it.
@@ -137,7 +152,12 @@ export function attachAutocomplete(input, onCommit, onClear) {
 
   input.addEventListener('keydown', (e) => {
     if (list.hidden) {
-      if (e.key === 'Enter') onCommit(input.value);
+      if (e.key === 'Enter') {
+        // Search the typed text; cancel pending autocomplete so the dropdown
+        // does not reappear after the search.
+        cancelPending();
+        onCommit(input.value);
+      }
       return;
     }
     if (e.key === 'ArrowDown') {
@@ -152,8 +172,9 @@ export function attachAutocomplete(input, onCommit, onClear) {
       e.preventDefault();
       if (active >= 0 && items[active]) commit(items[active]);
       else {
-        // Searching the typed text: close the dropdown (commit() already does
-        // it for the suggestion path; the Search button closes it via blur).
+        // Searching the typed text: close the dropdown and cancel pending
+        // autocomplete so it does not reappear after the search.
+        cancelPending();
         close();
         onCommit(input.value);
       }
@@ -163,7 +184,10 @@ export function attachAutocomplete(input, onCommit, onClear) {
   });
 
   input.addEventListener('blur', () => {
-    // Delay so a mousedown on an option still registers.
+    // A blur (e.g. clicking the Search button) commits a search: cancel
+    // pending autocomplete so the dropdown does not reappear. Delay the close
+    // so a mousedown on an option still registers.
+    cancelPending();
     setTimeout(close, 120);
   });
 
