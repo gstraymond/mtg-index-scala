@@ -517,6 +517,8 @@ button { font: inherit; cursor: pointer; }
   position: relative;
   display: inline-block;
   border: 1px solid var(--border);
+  /* Rounded clip (overflow:hidden below) hides the white corners baked into
+     old card scans at thumb size (~3px of white at 56px wide). */
   border-radius: 6px;
   overflow: hidden;
   background: var(--bg);
@@ -586,12 +588,15 @@ button { font: inherit; cursor: pointer; }
   cursor: zoom-in;
 }
 
+/* Proportional radius so the corner scales with the image and clips the white
+   baked into old card scans (e.g. Black Lotus Alpha ≈ 5% of width). A fixed
+   8px would not clip it at this size. */
 .detail-main img {
   width: 220px;
   max-width: 100%;
   height: auto;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 6%;
 }
 
 .detail-main:hover img { border-color: var(--accent); }
@@ -707,7 +712,9 @@ button { font: inherit; cursor: pointer; }
 .lightbox-img img {
   max-width: 100%;
   max-height: 100%;
-  border-radius: 8px;
+  /* Proportional radius: the lightbox image size varies with the viewport, so
+     6% keeps the white corners of old scans clipped at any display size. */
+  border-radius: 6%;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
