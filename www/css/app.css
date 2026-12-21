@@ -715,7 +715,8 @@ button { font: inherit; cursor: pointer; }
 /* Collapsed-by-default "other editions" section: shown when a Set edition is
    selected (the Printings section is filtered to it), offering the card's
    remaining publications as full Printings-style rows. The <summary> acts as
-   the section header; the row list scrolls when long. */
+   the section header. The list flows with the modal — the overlay scrolls the
+   whole content, so this block has no nested scrollbar of its own. */
 .detail-other { margin-top: 14px; }
 .detail-other summary { font-size: 15px; font-weight: 600; cursor: pointer; }
 .detail-other-list {
@@ -723,8 +724,6 @@ button { font: inherit; cursor: pointer; }
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 280px;
-  overflow-y: auto;
 }
 
 .detail-rulings { display: flex; flex-direction: column; gap: 8px; }
