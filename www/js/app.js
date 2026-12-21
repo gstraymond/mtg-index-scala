@@ -33,7 +33,6 @@ function init() {
   els.tagline = $('site-tagline');
   els.input = $('search-input');
   els.searchBtn = $('search-btn');
-  els.clearBtn = $('clear-btn');
   els.facetsToggle = $('facets-toggle');
   els.helpBtn = $('help-btn');
   els.langBtn = $('lang-btn');
@@ -45,15 +44,13 @@ function init() {
   els.disclaimer = $('disclaimer');
 
   applyChromeText();
-  attachAutocomplete(els.input, commitText);
-
-  els.searchBtn.addEventListener('click', () => commitText(els.input.value));
-  els.clearBtn.addEventListener('click', () => {
-    els.input.value = '';
+  attachAutocomplete(els.input, commitText, () => {
     state.text = '';
     state.from = 0;
     search();
   });
+
+  els.searchBtn.addEventListener('click', () => commitText(els.input.value));
   els.facetsToggle.addEventListener('click', () => {
     document.body.classList.toggle('facets-open');
   });
@@ -79,7 +76,6 @@ function applyChromeText() {
   els.tagline.textContent = t('tagline');
   els.input.placeholder = t('searchPlaceholder');
   els.searchBtn.textContent = t('search');
-  els.clearBtn.textContent = t('clear');
   els.helpBtn.textContent = t('help');
   // Language toggle: both flags stay visible, the inactive one is greyed out.
   els.langBtn.title = t('language');

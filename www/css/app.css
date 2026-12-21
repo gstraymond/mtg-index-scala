@@ -667,6 +667,26 @@ button { font: inherit; cursor: pointer; }
 
 .autocomplete-holder input[type="text"] { width: 100%; }
 
+/* Clear (✕) inside the search input — shown only when there is text */
+.autocomplete-holder.has-text input[type="text"] { padding-right: 36px; }
+
+.clear-x {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.clear-x:hover { color: var(--text); background: rgba(16, 24, 40, 0.08); }
+
 .autocomplete {
   position: absolute;
   top: calc(100% + 4px);

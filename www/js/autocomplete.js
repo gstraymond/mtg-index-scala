@@ -3,7 +3,7 @@
 import { autocomplete } from './es.js';
 import { t } from './i18n.js';
 
-export function attachAutocomplete(input, onCommit) {
+export function attachAutocomplete(input, onCommit, onClear) {
   const list = document.createElement('div');
   list.className = 'autocomplete';
   list.hidden = true;
@@ -16,6 +16,29 @@ export function attachAutocomplete(input, onCommit) {
   input.parentNode.insertBefore(holder, input);
   holder.appendChild(input);
   holder.appendChild(list);
+
+  // Clear (✕) button — shown only when the input has text.
+  const clearX = document.createElement('button');
+  clearX.type = 'button';
+  clearX.className = 'clear-x';
+  clearX.textContent = '✕';
+  clearX.title = t('clear');
+  clearX.setAttribute('aria-label', t('clear'));
+  clearX.hidden = true;
+  clearX.addEventListener('click', () => {
+    input.value = '';
+    updateClear();
+    close();
+    if (onClear) onClear();
+  });
+  holder.appendChild(clearX);
+
+  function updateClear() {
+    const has = !!input.value.trim();
+    clearX.hidden = !has;
+    holder.classList.toggle('has-text', has);
+  }
+  updateClear();
 
   let items = [];
   let active = -1;
@@ -81,6 +104,7 @@ export function attachAutocomplete(input, onCommit) {
     const value =
       item.kind === 'card' && item.title.includes(' ') ? `"${item.title}"` : item.title;
     input.value = value;
+    updateClear();
     close();
     onCommit(value);
   }
@@ -104,6 +128,7 @@ export function attachAutocomplete(input, onCommit) {
   }
 
   input.addEventListener('input', () => {
+    updateClear();
     clearTimeout(timer);
     timer = setTimeout(fetchSuggestions, 150);
   });
