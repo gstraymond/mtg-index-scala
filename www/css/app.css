@@ -450,22 +450,21 @@ button { font: inherit; cursor: pointer; }
 /* Head line: set symbol + edition name. */
 .latest-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .latest-head .set-icon { height: 26px; width: auto; object-fit: contain; }
-.latest-edition { font-size: 18px; font-weight: 700; color: var(--accent); }
+
+/* Edition name is a link-like button (clicking it searches the edition). */
+.latest-edition {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: left;
+}
+.latest-edition:hover { text-decoration: underline; }
 
 /* Muted meta line: newest set · release date · total cards. */
 .latest-meta { color: var(--muted); font-size: 13.5px; }
-
-.btn-browse {
-  margin-top: 4px;
-  padding: 8px 18px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
-  border-radius: var(--radius);
-  font-weight: 600;
-}
-
-.btn-browse:hover { filter: brightness(1.08); }
 
 .card-row {
   background: var(--panel);

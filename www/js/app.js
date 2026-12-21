@@ -4,6 +4,7 @@ import { setLang, getLang, t } from './i18n.js';
 import { searchCards, startSearch } from './es.js';
 import { renderFacets } from './facets.js';
 import { renderResults } from './results.js';
+import { setSymbolImg } from './setIcon.js';
 import { openDetails } from './detail.js';
 import { openGallery } from './lightbox.js';
 import { attachAutocomplete } from './autocomplete.js';
@@ -45,7 +46,7 @@ function init() {
   state.text = parsed.text;
   state.filters = parsed.filters;
   state.lang = parsed.lang || DEFAULT_LANG;
-  setLang(state.lang);
+  applyLanguage(state.lang);
 
   els.title = $('site-title');
   els.tagline = $('site-tagline');
@@ -131,9 +132,16 @@ function applyChromeText() {
   els.disclaimer.textContent = t('disclaimer');
 }
 
+// Apply the current language: i18n strings plus the <html lang> attribute, so
+// the document language follows the UI (EN / FR).
+function applyLanguage(lang) {
+  setLang(lang);
+  document.documentElement.lang = lang;
+}
+
 function toggleLang() {
   state.lang = state.lang === 'fr' ? 'en' : 'fr';
-  setLang(state.lang);
+  applyLanguage(state.lang);
   applyChromeText();
   pushUrl();
   if (lastData) renderFacetsAndResults();
@@ -194,7 +202,7 @@ function applyUrlState(historyState) {
   state.lang = (historyState && historyState.lang) || parsed.lang || DEFAULT_LANG;
   state.theme = (historyState && historyState.theme) || parsed.theme || storedTheme();
   els.input.value = state.text;
-  setLang(state.lang);
+  applyLanguage(state.lang);
   document.documentElement.dataset.theme = state.theme;
   applyChromeText();
   applyThemeUI(state.theme);
@@ -374,24 +382,6 @@ function newestPublication(data) {
   return pub;
 }
 
-// Set symbol for the banner: the publication's precomputed icon (editionImage),
-// else built from the std set code. Single attempt — the banner icon is
-// decorative, so a failure just drops it.
-function latestSetIcon(pub) {
-  let src = pub.editionImage;
-  if (!src && pub.stdEditionCode) {
-    src = `https://raw.githubusercontent.com/mtg-search/pics/master/sets/${pub.stdEditionCode}/${pub.rarityCode || 'C'}.gif`;
-  }
-  if (!src) return null;
-  const img = document.createElement('img');
-  img.className = 'set-icon';
-  img.loading = 'lazy';
-  img.alt = '';
-  img.src = src;
-  img.addEventListener('error', () => img.remove());
-  return img;
-}
-
 // Release date as "Nov 2026" / "nov. 2026" in the selected language.
 function releaseDate(ts) {
   if (!ts) return '';
@@ -401,10 +391,15 @@ function releaseDate(ts) {
   });
 }
 
+// Result totals formatted in the selected language (FR "36 386", EN "36,386").
+function formatCount(n) {
+  return new Intl.NumberFormat(getLang()).format(n);
+}
+
 // Default-screen banner (Android parity, search_last_extension + snackbar_show,
-// enriched): set symbol + edition name, a muted meta line (newest set · release
-// date · total cards) and a Browse button that runs the search with the Set
-// facet = newest edition. No cards are listed on this screen.
+// enriched): set symbol + clickable edition name, a muted meta line (newest set
+// · release date · total cards). Clicking the edition runs the search with the
+// Set facet = newest edition. No cards are listed on this screen.
 function renderLatestEdition(data) {
   els.results.textContent = '';
   const pub = newestPublication(data);
@@ -415,36 +410,31 @@ function renderLatestEdition(data) {
 
   const head = document.createElement('div');
   head.className = 'latest-head';
-  const icon = latestSetIcon(pub);
+  const icon = setSymbolImg(pub.stdEditionCode);
   if (icon) head.appendChild(icon);
-  const edition = document.createElement('span');
+  // Edition name is clickable: it applies the Set facet via the same handler as
+  // the detail-dialog edition link (handleSearchEdition), so the default banner
+  // and the detail dialog behave coherently.
+  const edition = document.createElement('button');
+  edition.type = 'button';
   edition.className = 'latest-edition';
   edition.textContent = pub.edition;
+  edition.title = t('searchEdition');
+  edition.addEventListener('click', () => {
+    els.input.blur(); // close the virtual keyboard on mobile
+    handleSearchEdition(pub.edition);
+  });
   head.appendChild(edition);
   banner.appendChild(head);
 
   const metaParts = [t('newestSet')];
   const date = releaseDate(pub.editionReleaseDate);
   if (date) metaParts.push(date);
-  metaParts.push(`${state.total} ${t('latestCards')}`);
+  metaParts.push(`${formatCount(state.total)} ${t('latestCards')}`);
   const meta = document.createElement('div');
   meta.className = 'latest-meta';
   meta.textContent = metaParts.join(' · ');
   banner.appendChild(meta);
-
-  const browse = document.createElement('button');
-  browse.type = 'button';
-  browse.className = 'btn-browse';
-  browse.textContent = t('browse');
-  browse.addEventListener('click', () => {
-    // Android parity: Browse executes the search with the Set facet = newest edition.
-    state.filters.set('editions.exact', new Set([pub.edition]));
-    state.text = '';
-    els.input.value = '';
-    pushUrl();
-    search();
-  });
-  banner.appendChild(browse);
 
   els.results.appendChild(banner);
 }
@@ -543,7 +533,7 @@ function renderPagination(data) {
   const total = data.hits.total.value;
   const info = document.createElement('span');
   info.className = 'page-info';
-  info.textContent = `${total} ${total === 1 ? t('result') : t('results')}`;
+  info.textContent = `${formatCount(total)} ${total === 1 ? t('result') : t('results')}`;
   els.pagination.appendChild(info);
 }
 
