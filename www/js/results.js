@@ -37,14 +37,16 @@ function pubThumb(pub) {
 }
 
 export function renderResults(container, hits, opts) {
-  const { onOpenGallery, onOpenDetails } = opts;
-  container.textContent = '';
+  const { onOpenGallery, onOpenDetails, append } = opts;
+  if (!append) container.textContent = '';
 
   if (!hits.length) {
-    const empty = document.createElement('div');
-    empty.className = 'no-results';
-    empty.textContent = t('noResults');
-    container.appendChild(empty);
+    if (!append) {
+      const empty = document.createElement('div');
+      empty.className = 'no-results';
+      empty.textContent = t('noResults');
+      container.appendChild(empty);
+    }
     return;
   }
 

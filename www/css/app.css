@@ -332,6 +332,14 @@ button { font: inherit; cursor: pointer; }
 
 .page-label { font-size: 13.5px; color: var(--muted); }
 
+.load-more {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 32px;
+  padding: 8px 0;
+}
+
 /* ---------- Results ---------- */
 
 .results { display: flex; flex-direction: column; gap: 12px; }

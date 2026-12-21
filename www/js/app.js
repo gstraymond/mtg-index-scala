@@ -11,7 +11,9 @@ import { attachAutocomplete } from './autocomplete.js';
 const state = {
   text: '',
   filters: new Map(), // field -> Set<value>
-  from: 0,
+  cards: [],          // accumulated hits; infinite scroll appends batches
+  total: 0,
+  loading: false,
   lang: 'en',
   facetSizes: new Map(),
 };
@@ -19,6 +21,7 @@ for (const f of FACETS) state.facetSizes.set(f.field, FACET_SIZE);
 
 const els = {};
 let lastData = null;
+let gen = 0; // bumped on every reset; stale loadMore responses are discarded
 
 function $(id) {
   return document.getElementById(id);
@@ -40,11 +43,11 @@ function init() {
   els.pagination = $('pagination');
   els.status = $('status');
   els.disclaimer = $('disclaimer');
+  els.loadMore = $('load-more');
 
   applyChromeText();
   attachAutocomplete(els.input, commitText, () => {
     state.text = '';
-    state.from = 0;
     search();
   });
 
@@ -64,6 +67,12 @@ function init() {
   });
 
   els.langBtn.addEventListener('click', toggleLang);
+
+  // Infinite scroll: load the next batch when the bottom sentinel enters the viewport.
+  const sentinel = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) loadMore();
+  }, { rootMargin: '300px' });
+  sentinel.observe(els.loadMore);
 
   search();
 }
@@ -92,7 +101,6 @@ function toggleLang() {
 
 function commitText(value) {
   state.text = value;
-  state.from = 0;
   search();
 }
 
@@ -105,7 +113,6 @@ function toggleFilter(field, value) {
   if (set.has(value)) set.delete(value);
   else set.add(value);
   if (set.size === 0) state.filters.delete(field);
-  state.from = 0;
   search();
 }
 
@@ -117,27 +124,25 @@ function expandFacet(field) {
 
 function clearFilters() {
   state.filters.clear();
-  state.from = 0;
   search();
 }
 
-function goTo(from) {
-  state.from = Math.max(0, from);
-  search();
-}
-
+// Reset: fetch the first batch from scratch.
 async function search() {
+  gen++;
   els.status.textContent = t('loading');
   els.status.className = 'status';
   try {
     const data = await searchCards({
       text: state.text,
       filters: state.filters,
-      from: state.from,
+      from: 0,
       size: PAGE_SIZE,
       facetSizes: state.facetSizes,
     });
     lastData = data;
+    state.cards = data.hits.hits;
+    state.total = data.hits.total.value;
     els.status.textContent = '';
     renderFacetsAndResults();
     renderFilterBar();
@@ -145,6 +150,38 @@ async function search() {
   } catch (e) {
     els.status.textContent = `${t('error')} (${e.message})`;
     els.status.className = 'status error';
+  }
+}
+
+// Append the next batch when scrolled to the bottom (infinite scroll, app parity:
+// from = number of cards already loaded, facets are not re-rendered on append).
+async function loadMore() {
+  if (state.loading || state.cards.length >= state.total) return;
+  const myGen = gen;
+  state.loading = true;
+  els.loadMore.textContent = t('loading');
+  try {
+    const data = await searchCards({
+      text: state.text,
+      filters: state.filters,
+      from: state.cards.length,
+      size: PAGE_SIZE,
+      facetSizes: state.facetSizes,
+    });
+    if (myGen !== gen) return; // a new search superseded this batch; discard it
+    const hits = data.hits.hits;
+    state.cards = state.cards.concat(hits);
+    state.total = data.hits.total.value;
+    renderResults(els.results, hits, {
+      onOpenGallery: openGallery,
+      onOpenDetails: openDetails,
+      append: true,
+    });
+  } catch (e) {
+    if (myGen === gen) els.loadMore.textContent = `${t('error')} (${e.message})`;
+  } finally {
+    state.loading = false;
+    if (myGen !== gen || els.loadMore.textContent === t('loading')) els.loadMore.textContent = '';
   }
 }
 
@@ -158,7 +195,7 @@ function renderFacetsAndResults() {
     onToggle: toggleFilter,
     onMore: expandFacet,
   });
-  renderResults(els.results, lastData.hits.hits, {
+  renderResults(els.results, state.cards, {
     onOpenGallery: openGallery,
     onOpenDetails: openDetails,
   });
@@ -195,40 +232,14 @@ function renderFilterBar() {
   }
 }
 
+// Infinite scroll: show the total result count only (no page buttons).
 function renderPagination(data) {
   els.pagination.textContent = '';
   const total = data.hits.total.value;
-  const size = PAGE_SIZE;
-  const pages = Math.max(1, Math.ceil(total / size));
-  const page = Math.floor(state.from / size) + 1;
-
   const info = document.createElement('span');
   info.className = 'page-info';
   info.textContent = `${total} ${total === 1 ? t('result') : t('results')}`;
   els.pagination.appendChild(info);
-
-  if (pages > 1) {
-    const prev = document.createElement('button');
-    prev.type = 'button';
-    prev.className = 'page-btn';
-    prev.textContent = t('prev');
-    prev.disabled = state.from <= 0;
-    prev.addEventListener('click', () => goTo(state.from - size));
-    els.pagination.appendChild(prev);
-
-    const label = document.createElement('span');
-    label.className = 'page-label';
-    label.textContent = `${t('page')} ${page} ${t('of')} ${pages}`;
-    els.pagination.appendChild(label);
-
-    const next = document.createElement('button');
-    next.type = 'button';
-    next.className = 'page-btn';
-    next.textContent = t('next');
-    next.disabled = state.from + size >= total;
-    next.addEventListener('click', () => goTo(state.from + size));
-    els.pagination.appendChild(next);
-  }
 }
 
 document.addEventListener('DOMContentLoaded', init);

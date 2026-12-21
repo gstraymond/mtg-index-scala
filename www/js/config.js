@@ -4,7 +4,7 @@
 export const SEARCH_URL = 'https://search.mtg-search.com/mtg/_search';
 export const AUTOCOMPLETE_URL = 'https://search.mtg-search.com/autocomplete/_search';
 
-export const PAGE_SIZE = 10;
+export const PAGE_SIZE = 30;
 
 // Facet values shown before the "show more…" button.
 export const FACET_SIZE = 5;
