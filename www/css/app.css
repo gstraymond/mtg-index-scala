@@ -145,7 +145,7 @@ button { font: inherit; cursor: pointer; }
   color: var(--accent-text);
 }
 
-.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
 
 /* Facet toggle only matters on small screens */
 .btn-facets-toggle { display: none; }
@@ -356,7 +356,7 @@ button { font: inherit; cursor: pointer; }
   font-weight: 600;
 }
 
-.facet-value.selected .facet-value-count { color: rgba(255, 255, 255, 0.85); }
+.facet-value.selected .facet-value-count { color: var(--accent-text); }
 
 .facet-value-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -588,6 +588,7 @@ button { font: inherit; cursor: pointer; }
   padding: 6px 12px;
   border: 1px solid var(--border);
   background: var(--panel);
+  color: var(--text);
   border-radius: var(--radius);
 }
 
@@ -718,7 +719,11 @@ button { font: inherit; cursor: pointer; }
   border-radius: var(--radius);
 }
 
-.lightbox-prev:hover:not(:disabled), .lightbox-next:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); }
+.lightbox-prev:hover:not(:disabled), .lightbox-next:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
 .lightbox-prev:disabled, .lightbox-next:disabled { opacity: 0.35; cursor: default; }
 
 /* ---------- Autocomplete ---------- */
@@ -771,6 +776,7 @@ button { font: inherit; cursor: pointer; }
   padding: 8px 12px;
   text-align: left;
   font-size: 14px;
+  color: var(--text);
   border-bottom: 1px solid var(--border);
 }
 
