@@ -182,6 +182,39 @@ export function openDetails(card, opts = {}) {
     panel.appendChild(section(t('editions'), wrap));
   }
 
+  // Other editions: when a Set edition is selected, the Printings section is
+  // filtered to it, so offer the card's remaining editions in a section that is
+  // collapsed by default. Clicking one searches that edition.
+  if (editions && editions.size > 0) {
+    const allPubs = card.publications || [];
+    const otherEditions = [...new Set(
+      allPubs.filter((p) => !editions.has(p.edition)).map((p) => p.edition),
+    )];
+    if (otherEditions.length) {
+      const det = document.createElement('details');
+      det.className = 'detail-other';
+      const sum = document.createElement('summary');
+      sum.textContent = `${t('otherEditions')} (${otherEditions.length})`;
+      det.appendChild(sum);
+      const list = document.createElement('div');
+      list.className = 'detail-other-list';
+      for (const ed of otherEditions) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'detail-other-edition';
+        btn.textContent = ed;
+        btn.title = t('searchEdition');
+        btn.addEventListener('click', () => {
+          closeModal();
+          if (onSearchEdition) onSearchEdition(ed);
+        });
+        list.appendChild(btn);
+      }
+      det.appendChild(list);
+      panel.appendChild(det);
+    }
+  }
+
   // Rulings
   if (card.ruling && card.ruling.length) {
     const list = document.createElement('div');

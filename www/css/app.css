@@ -712,6 +712,30 @@ button { font: inherit; cursor: pointer; }
 
 .foil-hint { color: var(--accent); font-size: 12px; margin-top: 8px; }
 
+/* Collapsed-by-default "other editions" section: shown when a Set edition is
+   selected (the Printings section is filtered to it), offering the card's
+   remaining editions. The <summary> acts as the section header. */
+.detail-other { margin-top: 14px; }
+.detail-other summary { font-size: 15px; font-weight: 600; cursor: pointer; }
+.detail-other-list {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.detail-other-edition {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+.detail-other-edition:hover { color: var(--accent); text-decoration: underline; }
+
 .detail-rulings { display: flex; flex-direction: column; gap: 8px; }
 
 .detail-ruling {
