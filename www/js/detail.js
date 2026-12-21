@@ -32,6 +32,63 @@ function inlineText(values, sep = ', ') {
   return span;
 }
 
+// One printing row: thumbnail + set icon + clickable edition name + meta
+// (rarity · collector number · price · foil price). Shared by the Printings
+// section and the collapsed "other editions" section so both render identically.
+function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
+  const row = document.createElement('div');
+  row.className = 'detail-pub';
+
+  if (pub.image || pub.editionImage) {
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.className = 'pub-thumb';
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.src = pub.image || pub.editionImage;
+    img.alt = pub.edition || '';
+    thumb.appendChild(img);
+    thumb.addEventListener('click', () => onOpenGallery && onOpenGallery(card, pub.image || pub.editionImage));
+    row.appendChild(thumb);
+  }
+
+  const info = document.createElement('div');
+  info.className = 'detail-pub-info';
+  // Name line: set symbol + edition name.
+  const titleRow = document.createElement('div');
+  titleRow.className = 'detail-pub-title';
+  const icon = setSymbolImg(pub.stdEditionCode);
+  if (icon) titleRow.appendChild(icon);
+  // Edition name is clickable: closes the dialog and searches the complete
+  // edition (Set facet), mirroring the autocomplete edition selection.
+  const name = document.createElement('button');
+  name.type = 'button';
+  name.className = 'detail-pub-edition';
+  name.textContent = pub.edition;
+  name.title = t('searchEdition');
+  name.addEventListener('click', () => {
+    closeModal();
+    if (onSearchEdition) onSearchEdition(pub.edition);
+  });
+  titleRow.appendChild(name);
+  info.appendChild(titleRow);
+  const meta = document.createElement('span');
+  meta.className = 'detail-pub-meta';
+  const parts = [];
+  if (pub.rarity) parts.push(pub.rarity);
+  if (pub.collectorNumber) parts.push(`#${pub.collectorNumber}`);
+  const price = formatPrice(pub.price);
+  if (price) parts.push(price);
+  // Android parity: foil price marked " *".
+  const foil = formatPrice(pub.foilPrice, true);
+  if (foil) parts.push(foil);
+  meta.textContent = parts.join(' · ');
+  info.appendChild(meta);
+  row.appendChild(info);
+
+  return row;
+}
+
 export function openDetails(card, opts = {}) {
   const { onOpenGallery, onSearchEdition, editions } = opts;
 
@@ -118,57 +175,7 @@ export function openDetails(card, opts = {}) {
     const list = document.createElement('div');
     list.className = 'detail-pubs';
     for (const pub of pubs) {
-      const row = document.createElement('div');
-      row.className = 'detail-pub';
-
-      if (pub.image || pub.editionImage) {
-        const thumb = document.createElement('button');
-        thumb.type = 'button';
-        thumb.className = 'pub-thumb';
-        const img = document.createElement('img');
-        img.loading = 'lazy';
-        img.src = pub.image || pub.editionImage;
-        img.alt = pub.edition || '';
-        thumb.appendChild(img);
-        thumb.addEventListener('click', () => onOpenGallery && onOpenGallery(card, pub.image || pub.editionImage));
-        row.appendChild(thumb);
-      }
-
-      const info = document.createElement('div');
-      info.className = 'detail-pub-info';
-      // Name line: set symbol + edition name.
-      const titleRow = document.createElement('div');
-      titleRow.className = 'detail-pub-title';
-      const icon = setSymbolImg(pub.stdEditionCode);
-      if (icon) titleRow.appendChild(icon);
-      // Edition name is clickable: closes the dialog and searches the complete
-      // edition (Set facet), mirroring the autocomplete edition selection.
-      const name = document.createElement('button');
-      name.type = 'button';
-      name.className = 'detail-pub-edition';
-      name.textContent = pub.edition;
-      name.title = t('searchEdition');
-      name.addEventListener('click', () => {
-        closeModal();
-        if (onSearchEdition) onSearchEdition(pub.edition);
-      });
-      titleRow.appendChild(name);
-      info.appendChild(titleRow);
-      const meta = document.createElement('span');
-      meta.className = 'detail-pub-meta';
-      const parts = [];
-      if (pub.rarity) parts.push(pub.rarity);
-      if (pub.collectorNumber) parts.push(`#${pub.collectorNumber}`);
-      const price = formatPrice(pub.price);
-      if (price) parts.push(price);
-      // Android parity: foil price marked " *".
-      const foil = formatPrice(pub.foilPrice, true);
-      if (foil) parts.push(foil);
-      meta.textContent = parts.join(' · ');
-      info.appendChild(meta);
-      row.appendChild(info);
-
-      list.appendChild(row);
+      list.appendChild(pubRow(card, pub, { onOpenGallery, onSearchEdition }));
     }
     const wrap = document.createElement('div');
     wrap.appendChild(list);
@@ -183,14 +190,14 @@ export function openDetails(card, opts = {}) {
   }
 
   // Other editions: when a Set edition is selected, the Printings section is
-  // filtered to it, so offer the card's remaining editions in a section that is
-  // collapsed by default. Clicking one searches that edition.
+  // filtered to it, so offer the card's remaining publications here in a
+  // section collapsed by default. Each is rendered like a Printings row; the
+  // summary count is the number of distinct other editions.
   if (editions && editions.size > 0) {
     const allPubs = card.publications || [];
-    const otherEditions = [...new Set(
-      allPubs.filter((p) => !editions.has(p.edition)).map((p) => p.edition),
-    )];
-    if (otherEditions.length) {
+    const otherPubs = allPubs.filter((p) => !editions.has(p.edition));
+    const otherEditions = [...new Set(otherPubs.map((p) => p.edition))];
+    if (otherPubs.length) {
       const det = document.createElement('details');
       det.className = 'detail-other';
       const sum = document.createElement('summary');
@@ -198,19 +205,17 @@ export function openDetails(card, opts = {}) {
       det.appendChild(sum);
       const list = document.createElement('div');
       list.className = 'detail-other-list';
-      for (const ed of otherEditions) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'detail-other-edition';
-        btn.textContent = ed;
-        btn.title = t('searchEdition');
-        btn.addEventListener('click', () => {
-          closeModal();
-          if (onSearchEdition) onSearchEdition(ed);
-        });
-        list.appendChild(btn);
+      for (const pub of otherPubs) {
+        list.appendChild(pubRow(card, pub, { onOpenGallery, onSearchEdition }));
       }
       det.appendChild(list);
+      // Android parity: foil hint when any other publication has a foil price.
+      if (otherPubs.some((p) => p.foilPrice > 0)) {
+        const hint = document.createElement('div');
+        hint.className = 'foil-hint';
+        hint.textContent = t('foilHint');
+        det.appendChild(hint);
+      }
       panel.appendChild(det);
     }
   }
