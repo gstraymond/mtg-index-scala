@@ -2,11 +2,36 @@
 import { t, getLang } from './i18n.js';
 import { renderCost, renderDescription } from './mana.js';
 
-export function formatPrice(price) {
+// Android-parity price formatting (PublicationView.formatPrice):
+// 0 -> hidden; below 0.1 -> 2 decimals; otherwise -> 2 significant digits.
+// Foil prices are marked with " *", explained by the foil hint in details.
+export function formatPrice(price, foil = false) {
   if (price == null || Number.isNaN(price)) return null;
   const n = Number(price);
-  if (n >= 100) return `$${Math.round(n)}`;
-  return `$${n.toFixed(2)}`;
+  if (n <= 0) return null;
+  let s;
+  if (n < 0.1) {
+    s = n.toFixed(2);
+  } else {
+    // 2 significant digits, like BigDecimal.round(MathContext(2)).
+    const decimals = 1 - Math.floor(Math.log10(n));
+    if (decimals >= 0) {
+      s = (roundHalfEven(n * 10 ** decimals) / 10 ** decimals).toFixed(decimals);
+    } else {
+      const step = 10 ** -decimals;
+      s = String(roundHalfEven(n / step) * step);
+    }
+  }
+  return `$${s}${foil ? ' *' : ''}`;
+}
+
+// Round half-to-even, like BigDecimal setScale / round(MathContext).
+function roundHalfEven(x) {
+  const lo = Math.floor(x);
+  const d = x - lo;
+  if (d < 0.5) return lo;
+  if (d > 0.5) return lo + 1;
+  return lo % 2 === 0 ? lo : lo + 1;
 }
 
 // Card title in the selected language: the French title when FR is selected
@@ -26,7 +51,10 @@ function pubThumb(pub) {
   img.src = src;
   img.alt = pub.edition || '';
   a.appendChild(img);
-  const price = formatPrice(pub.price);
+  // Price badge kept in the results (site feature, no Android equivalent).
+  // Fallback: the foil price (marked *) when the publication has no normal
+  // price, so foil-only cards are not price-less in the list.
+  const price = formatPrice(pub.price) ?? formatPrice(pub.foilPrice, true);
   if (price) {
     const badge = document.createElement('span');
     badge.className = 'pub-price';

@@ -642,6 +642,8 @@ button { font: inherit; cursor: pointer; }
 .detail-pub-edition { font-weight: 600; }
 .detail-pub-meta { color: var(--muted); font-size: 13px; }
 
+.foil-hint { color: var(--accent); font-size: 12px; margin-top: 8px; }
+
 .detail-rulings { display: flex; flex-direction: column; gap: 8px; }
 
 .detail-ruling {

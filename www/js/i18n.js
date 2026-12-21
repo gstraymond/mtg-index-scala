@@ -33,6 +33,7 @@ const STRINGS = {
     formats: 'Formats',
     rulings: 'Rulings',
     price: 'Price',
+    foilHint: 'foil price *',
     frenchTitle: 'French title',
     disclaimer:
       'The information presented on this site about Magic: The Gathering, both literal and graphical, is copyrighted by Wizards of the Coast. This website is not produced, endorsed, supported, or affiliated with Wizards of the Coast.',
@@ -69,6 +70,7 @@ const STRINGS = {
     formats: 'Formats',
     rulings: 'Rulings',
     price: 'Prix',
+    foilHint: 'prix premium *',
     frenchTitle: 'Titre français',
     disclaimer:
       'Les informations présentées sur ce site à propos de Magic: The Gathering, littérales et graphiques, sont la propriété de Wizards of the Coast. Ce site n\'est pas produit, approuvé, soutenu ou affilié à Wizards of the Coast.',

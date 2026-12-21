@@ -146,13 +146,25 @@ export function openDetails(card, opts = {}) {
       if (pub.collectorNumber) parts.push(`#${pub.collectorNumber}`);
       const price = formatPrice(pub.price);
       if (price) parts.push(price);
+      // Android parity: foil price marked " *".
+      const foil = formatPrice(pub.foilPrice, true);
+      if (foil) parts.push(foil);
       meta.textContent = parts.join(' · ');
       info.appendChild(meta);
       row.appendChild(info);
 
       list.appendChild(row);
     }
-    panel.appendChild(section(t('editions'), list));
+    const wrap = document.createElement('div');
+    wrap.appendChild(list);
+    // Android parity: foil hint (CardView) when any publication has a foil price.
+    if (pubs.some((p) => p.foilPrice > 0)) {
+      const hint = document.createElement('div');
+      hint.className = 'foil-hint';
+      hint.textContent = t('foilHint');
+      wrap.appendChild(hint);
+    }
+    panel.appendChild(section(t('editions'), wrap));
   }
 
   // Rulings
