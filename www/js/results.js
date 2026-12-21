@@ -1,5 +1,5 @@
 // Results list rendering.
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 import { renderCost, renderDescription } from './mana.js';
 
 export function formatPrice(price) {
@@ -7,6 +7,12 @@ export function formatPrice(price) {
   const n = Number(price);
   if (n >= 100) return `$${Math.round(n)}`;
   return `$${n.toFixed(2)}`;
+}
+
+// Card title in the selected language: the French title when FR is selected
+// and available, else the English title (Android parity: getLocalizedTitle).
+export function cardTitle(card) {
+  return (getLang() === 'fr' && card.frenchTitle) ? card.frenchTitle : card.title;
 }
 
 function pubThumb(pub) {
@@ -57,15 +63,8 @@ export function renderResults(container, hits, opts) {
 
     const title = document.createElement('span');
     title.className = 'card-title';
-    title.textContent = card.title;
+    title.textContent = cardTitle(card);
     line1.appendChild(title);
-
-    if (card.frenchTitle) {
-      const fr = document.createElement('span');
-      fr.className = 'card-french';
-      fr.textContent = `— ${card.frenchTitle}`;
-      line1.appendChild(fr);
-    }
     row.appendChild(line1);
 
     // Line 2: type + P/T

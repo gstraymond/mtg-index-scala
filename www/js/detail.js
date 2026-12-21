@@ -2,7 +2,7 @@
 import { t } from './i18n.js';
 import { openModal, closeModal } from './modal.js';
 import { renderCost, renderDescription } from './mana.js';
-import { formatPrice } from './results.js';
+import { formatPrice, cardTitle } from './results.js';
 
 function section(label, node) {
   const wrap = document.createElement('div');
@@ -42,14 +42,8 @@ export function openDetails(card, opts = {}) {
   header.className = 'detail-header';
   const titleWrap = document.createElement('div');
   const h2 = document.createElement('h2');
-  h2.textContent = card.title;
+  h2.textContent = cardTitle(card);
   titleWrap.appendChild(h2);
-  if (card.frenchTitle) {
-    const fr = document.createElement('div');
-    fr.className = 'detail-french';
-    fr.textContent = card.frenchTitle;
-    titleWrap.appendChild(fr);
-  }
   header.appendChild(titleWrap);
 
   const close = document.createElement('button');
