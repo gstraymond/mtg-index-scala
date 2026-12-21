@@ -326,7 +326,7 @@ async function search() {
       state.total = data.hits.total.value;
       els.status.textContent = '';
       els.loadMore.textContent = '';
-      els.pagination.textContent = '';
+      renderStartTotal();
       renderFacets(els.facets, {
         aggregations: data.aggregations || {},
         filters: state.filters,
@@ -433,7 +433,6 @@ function renderLatestEdition(data) {
   const metaParts = [t('newestSet')];
   const date = releaseDate(pub.editionReleaseDate);
   if (date) metaParts.push(date);
-  metaParts.push(`${formatCount(state.total)} ${t('latestCards')}`);
   const meta = document.createElement('div');
   meta.className = 'latest-meta';
   meta.textContent = metaParts.join(' · ');
@@ -488,8 +487,9 @@ function renderFacetsAndResults() {
   });
   if (isStartSearch()) {
     // Default screen: keep the newest-edition banner (re-rendered in the new
-    // language) instead of an empty results list.
+    // language) and the total in the results-count line.
     renderLatestEdition(lastData);
+    renderStartTotal();
   } else {
     renderResults(els.results, state.cards, {
       onOpenGallery: handleOpenGallery,
@@ -537,6 +537,16 @@ function renderPagination(data) {
   const info = document.createElement('span');
   info.className = 'page-info';
   info.textContent = `${formatCount(total)} ${total === 1 ? t('result') : t('results')}`;
+  els.pagination.appendChild(info);
+}
+
+// Default screen: show the total card count in the results-count line (where the
+// search-result count normally appears), since there are no cards to page through.
+function renderStartTotal() {
+  els.pagination.textContent = '';
+  const info = document.createElement('span');
+  info.className = 'page-info';
+  info.textContent = `${formatCount(state.total)} ${t('latestCards')}`;
   els.pagination.appendChild(info);
 }
 
