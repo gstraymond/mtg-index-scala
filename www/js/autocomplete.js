@@ -110,18 +110,20 @@ export function attachAutocomplete(input, onSelect, onSearch, onClear) {
     list.hidden = items.length === 0;
   }
 
-  // Multi-word card titles become a phrase search (the Android app quotes them;
-  // we use " for exact phrase matches). Tokens stay plain text. An edition
-  // selection clears the input — it is applied as the Set facet, not a text
-  // search (see app.js onSelectSuggestion).
+  // Multi-word terms become a quoted phrase search (the Android app quotes them;
+  // we use " for exact phrase matches) — including tokens/specials such as
+  // "Power 9", not just card titles. The value drives both the input display and
+  // the text search (passed to app.js onSelectSuggestion), so they never diverge.
+  // An edition selection clears the input — applied as the Set facet, not text.
   function commit(item) {
     const value =
-      item.kind === 'card' && item.title.includes(' ') ? `"${item.title}"` : item.title;
-    input.value = item.kind === 'edition' ? '' : value;
+      item.kind === 'edition' ? '' :
+      item.title.includes(' ') ? `"${item.title}"` : item.title;
+    input.value = value;
     updateClear();
     cancelPending();
     close();
-    onSelect(item);
+    onSelect(item, value);
   }
 
   async function fetchSuggestions() {

@@ -211,10 +211,12 @@ function commitText(value) {
 
 // Autocomplete suggestion selection: a fresh selection resets existing facets
 // first (otherwise they accumulate with the suggestion and give incoherent
-// results). An edition applies the Set facet (input cleared), a card puts its
-// name in the text search and its type words in the Type facet, tokens stay a
-// plain text search.
-function onSelectSuggestion(item) {
+// results). The search text arrives pre-quoted from autocomplete.js commit():
+// multi-word terms become a phrase ("Power 9" hits the Power Nine, while bare
+// Power 9 — Power AND 9 — surfaces unrelated cards), an edition clears it and
+// applies the Set facet, a card also adds its type words to the Type facet,
+// tokens/plain text stay a text search.
+function onSelectSuggestion(item, textValue) {
   // Drop focus so the mobile virtual keyboard closes on submit.
   els.input.blur();
   state.filters.clear();
@@ -222,11 +224,11 @@ function onSelectSuggestion(item) {
     state.filters.set('editions.exact', new Set([item.title]));
     state.text = '';
   } else if (item.kind === 'card') {
-    state.text = item.title.includes(' ') ? `"${item.title}"` : item.title;
+    state.text = textValue;
     const words = typeWords(item.type);
     if (words.length) state.filters.set('type', new Set(words));
   } else {
-    state.text = item.title;
+    state.text = textValue;
   }
   pushUrl();
   search();
