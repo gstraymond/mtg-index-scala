@@ -433,25 +433,30 @@ button { font: inherit; cursor: pointer; }
   color: var(--muted);
 }
 
-/* ---------- Latest-edition banner (default screen, Android parity) ---------- */
+/* ---------- Latest-edition banner (default screen) ---------- */
 
 .latest-banner {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  padding: 20px 22px;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 10px;
 }
 
-.latest-banner p { margin: 0; font-size: 15px; }
-.latest-banner b { color: var(--accent); font-weight: 700; }
+/* Head line: set symbol + edition name. */
+.latest-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.latest-head .set-icon { height: 26px; width: auto; object-fit: contain; }
+.latest-edition { font-size: 18px; font-weight: 700; color: var(--accent); }
+
+/* Muted meta line: newest set · release date · total cards. */
+.latest-meta { color: var(--muted); font-size: 13.5px; }
 
 .btn-browse {
-  margin-top: 10px;
+  margin-top: 4px;
   padding: 8px 18px;
   border: 1px solid var(--accent);
   background: var(--accent);

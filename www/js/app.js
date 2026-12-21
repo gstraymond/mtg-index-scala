@@ -355,47 +355,82 @@ function isStartSearch() {
   return !state.text.trim() && state.filters.size === 0;
 }
 
-// Newest edition from the start search's first hit (Android parity: the hit with
-// the newest publication date, then its most recent publication's edition).
-function newestEdition(data) {
+// Newest publication from the start search's first hit (Android parity: the hit
+// with the newest publication date, then its most recent publication). Returned
+// as the publication object so the banner can show its edition, release date
+// and set symbol.
+function newestPublication(data) {
   const hit = data.hits.hits[0];
   const pubs = (hit && hit._source && hit._source.publications) || [];
-  let edition = null;
+  let pub = null;
   let maxDate = 0;
   for (const p of pubs) {
     const d = p.editionReleaseDate || 0;
     if (d > maxDate) {
       maxDate = d;
-      edition = p.edition;
+      pub = p;
     }
   }
-  return edition;
+  return pub;
 }
 
-// Default-screen banner (Android parity, search_last_extension + snackbar_show):
-// "<b>N</b> cards total / <b>X</b> is the newest set" with a Browse button that
-// runs the search with the Set facet = X.
+// Set symbol for the banner: the publication's precomputed icon (editionImage),
+// else built from the std set code. Single attempt — the banner icon is
+// decorative, so a failure just drops it.
+function latestSetIcon(pub) {
+  let src = pub.editionImage;
+  if (!src && pub.stdEditionCode) {
+    src = `https://raw.githubusercontent.com/mtg-search/pics/master/sets/${pub.stdEditionCode}/${pub.rarityCode || 'C'}.gif`;
+  }
+  if (!src) return null;
+  const img = document.createElement('img');
+  img.className = 'set-icon';
+  img.loading = 'lazy';
+  img.alt = '';
+  img.src = src;
+  img.addEventListener('error', () => img.remove());
+  return img;
+}
+
+// Release date as "Nov 2026" / "nov. 2026" in the selected language.
+function releaseDate(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleDateString(getLang() === 'fr' ? 'fr' : 'en', {
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+// Default-screen banner (Android parity, search_last_extension + snackbar_show,
+// enriched): set symbol + edition name, a muted meta line (newest set · release
+// date · total cards) and a Browse button that runs the search with the Set
+// facet = newest edition. No cards are listed on this screen.
 function renderLatestEdition(data) {
   els.results.textContent = '';
-  const edition = newestEdition(data);
-  if (!edition) return; // nothing derivable; leave the results area empty
+  const pub = newestPublication(data);
+  if (!pub || !pub.edition) return; // nothing derivable; leave the results area empty
 
   const banner = document.createElement('div');
   banner.className = 'latest-banner';
 
-  const line1 = document.createElement('p');
-  const total = document.createElement('b');
-  total.textContent = String(state.total);
-  line1.appendChild(total);
-  line1.appendChild(document.createTextNode(` ${t('latestCards')}`));
-  banner.appendChild(line1);
+  const head = document.createElement('div');
+  head.className = 'latest-head';
+  const icon = latestSetIcon(pub);
+  if (icon) head.appendChild(icon);
+  const edition = document.createElement('span');
+  edition.className = 'latest-edition';
+  edition.textContent = pub.edition;
+  head.appendChild(edition);
+  banner.appendChild(head);
 
-  const line2 = document.createElement('p');
-  const name = document.createElement('b');
-  name.textContent = edition;
-  line2.appendChild(name);
-  line2.appendChild(document.createTextNode(` ${t('latestNewest')}`));
-  banner.appendChild(line2);
+  const metaParts = [t('newestSet')];
+  const date = releaseDate(pub.editionReleaseDate);
+  if (date) metaParts.push(date);
+  metaParts.push(`${state.total} ${t('latestCards')}`);
+  const meta = document.createElement('div');
+  meta.className = 'latest-meta';
+  meta.textContent = metaParts.join(' · ');
+  banner.appendChild(meta);
 
   const browse = document.createElement('button');
   browse.type = 'button';
@@ -403,7 +438,7 @@ function renderLatestEdition(data) {
   browse.textContent = t('browse');
   browse.addEventListener('click', () => {
     // Android parity: Browse executes the search with the Set facet = newest edition.
-    state.filters.set('editions.exact', new Set([edition]));
+    state.filters.set('editions.exact', new Set([pub.edition]));
     state.text = '';
     els.input.value = '';
     pushUrl();
@@ -458,11 +493,17 @@ function renderFacetsAndResults() {
     onToggle: toggleFilter,
     onMore: expandFacet,
   });
-  renderResults(els.results, state.cards, {
-    onOpenGallery: handleOpenGallery,
-    onOpenDetails: handleOpenDetails,
-    editions: selectedEditions(),
-  });
+  if (isStartSearch()) {
+    // Default screen: keep the newest-edition banner (re-rendered in the new
+    // language) instead of an empty results list.
+    renderLatestEdition(lastData);
+  } else {
+    renderResults(els.results, state.cards, {
+      onOpenGallery: handleOpenGallery,
+      onOpenDetails: handleOpenDetails,
+      editions: selectedEditions(),
+    });
+  }
 }
 
 function renderFilterBar() {
