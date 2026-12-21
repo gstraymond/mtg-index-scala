@@ -88,8 +88,10 @@ export function startSearch(facetSizes) {
 // type words in the Type facet; tokens/plain text stay a text search. Plain
 // prefix matching on purpose: the Android app's fuzzy completion measurably
 // degrades suggestions on this index (exact prefix matches and editions get
-// crowded out).
+// crowded out). A fuzzy completion is therefore used ONLY as a fallback when the
+// strict prefix match returns nothing, so the common case stays clean.
 export async function autocomplete(text, size = 10) {
+  // Primary: plain prefix completion.
   const source = {
     size: 0,
     suggest: {
@@ -97,7 +99,23 @@ export async function autocomplete(text, size = 10) {
     },
   };
   const data = await uriSearch(AUTOCOMPLETE_URL, source);
-  const options = data?.suggest?.titles?.[0]?.options || [];
+  let options = data?.suggest?.titles?.[0]?.options || [];
+
+  // Fallback: when the prefix match found nothing, retry with the completion
+  // suggester's fuzzy mode (nested `fuzzy` — ES 7.10 syntax; a top-level
+  // `fuzziness` is rejected). This bridges near-miss inputs such as the singular
+  // "sword to plowshares" -> "Swords to Plowshares" without touching the normal
+  // prefix path.
+  if (!options.length) {
+    const fuzzySource = {
+      size: 0,
+      suggest: {
+        titles: { text, completion: { field: 'suggest', size, fuzzy: { fuzziness: 'AUTO' } } },
+      },
+    };
+    const fuzzyData = await uriSearch(AUTOCOMPLETE_URL, fuzzySource);
+    options = fuzzyData?.suggest?.titles?.[0]?.options || [];
+  }
   const seen = new Set();
   const results = [];
   for (const o of options) {
