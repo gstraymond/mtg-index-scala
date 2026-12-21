@@ -206,26 +206,25 @@ function commitText(value) {
   search();
 }
 
-// Autocomplete suggestion selection: an edition applies the Set facet (the
-// autocomplete already cleared the input), a card puts its name in the text
-// search and its type words in the Type facet, tokens stay a plain text search.
+// Autocomplete suggestion selection: a fresh selection resets existing facets
+// first (otherwise they accumulate with the suggestion and give incoherent
+// results). An edition applies the Set facet (input cleared), a card puts its
+// name in the text search and its type words in the Type facet, tokens stay a
+// plain text search.
 function onSelectSuggestion(item) {
+  state.filters.clear();
   if (item.kind === 'edition') {
     state.filters.set('editions.exact', new Set([item.title]));
     state.text = '';
-    pushUrl();
-    search();
   } else if (item.kind === 'card') {
     state.text = item.title.includes(' ') ? `"${item.title}"` : item.title;
     const words = typeWords(item.type);
     if (words.length) state.filters.set('type', new Set(words));
-    pushUrl();
-    search();
   } else {
     state.text = item.title;
-    pushUrl();
-    search();
   }
+  pushUrl();
+  search();
 }
 
 // Type-line words as facet values. The `type` field is analysed, so its facet
