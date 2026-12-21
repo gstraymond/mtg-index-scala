@@ -6,7 +6,6 @@ import { renderFacets } from './facets.js';
 import { renderResults } from './results.js';
 import { openDetails } from './detail.js';
 import { openGallery } from './lightbox.js';
-import { openHelp } from './help.js';
 import { attachAutocomplete } from './autocomplete.js';
 
 const state = {
@@ -34,7 +33,6 @@ function init() {
   els.input = $('search-input');
   els.searchBtn = $('search-btn');
   els.facetsToggle = $('facets-toggle');
-  els.helpBtn = $('help-btn');
   els.langBtn = $('lang-btn');
   els.filterBar = $('filter-bar');
   els.facets = $('facets');
@@ -65,7 +63,6 @@ function init() {
     }
   });
 
-  els.helpBtn.addEventListener('click', openHelp);
   els.langBtn.addEventListener('click', toggleLang);
 
   search();
@@ -76,7 +73,6 @@ function applyChromeText() {
   els.tagline.textContent = t('tagline');
   els.input.placeholder = t('searchPlaceholder');
   els.searchBtn.textContent = t('search');
-  els.helpBtn.textContent = t('help');
   // Language toggle: both flags stay visible, the inactive one is greyed out.
   els.langBtn.title = t('language');
   els.langBtn.setAttribute('aria-label', t('language'));

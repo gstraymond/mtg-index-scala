@@ -99,7 +99,7 @@ export function attachAutocomplete(input, onCommit, onClear) {
   }
 
   // Multi-word card titles become a phrase search (the Android app quotes them;
-  // we use " as documented in the help). Editions and tokens stay plain text.
+  // we use " for exact phrase matches). Editions and tokens stay plain text.
   function commit(item) {
     const value =
       item.kind === 'card' && item.title.includes(' ') ? `"${item.title}"` : item.title;

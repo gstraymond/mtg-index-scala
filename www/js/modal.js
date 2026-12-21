@@ -1,4 +1,4 @@
-// Generic modal overlay used by the card-detail and help dialogs.
+// Generic modal overlay used by the card-detail dialog.
 
 let overlay = null;
 let onCloseCb = null;

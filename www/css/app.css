@@ -451,7 +451,7 @@ button { font: inherit; cursor: pointer; }
   padding: 1px 0;
 }
 
-/* ---------- Modal (details + help) ---------- */
+/* ---------- Modal (details) ---------- */
 
 .modal-overlay {
   position: fixed;
@@ -577,28 +577,6 @@ button { font: inherit; cursor: pointer; }
 
 .detail-ruling-date { display: block; font-size: 12px; color: var(--muted); }
 .detail-ruling p { margin: 4px 0 0; }
-
-/* ---------- Help dialog ---------- */
-
-.help-body { margin: 0; padding-left: 18px; }
-.help-body li { margin-bottom: 6px; }
-
-.help-facets { margin-top: 16px; }
-.help-facets h3 { margin: 0 0 8px; font-size: 15px; }
-
-.help-facet-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 6px;
-}
-
-.help-facet {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 13.5px;
-}
 
 /* ---------- Lightbox ---------- */
 
