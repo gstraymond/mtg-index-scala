@@ -190,6 +190,19 @@ button { font: inherit; cursor: pointer; }
   opacity: 1;
 }
 
+/* Android app: Google Play icon linking to the store listing */
+.play-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+}
+
+.play-badge-icon {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+
 /* ---------- Layout ---------- */
 
 .main {
