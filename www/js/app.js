@@ -47,7 +47,7 @@ function init() {
   els.loadMore = $('load-more');
 
   applyChromeText();
-  attachAutocomplete(els.input, commitText, () => {
+  attachAutocomplete(els.input, onSelectSuggestion, commitText, () => {
     state.text = '';
     search();
   });
@@ -135,6 +135,49 @@ function commitText(value) {
   search();
 }
 
+// Autocomplete suggestion selection: an edition applies the Set facet (the
+// autocomplete already cleared the input), a card puts its name in the text
+// search and its type words in the Type facet, tokens stay a plain text search.
+function onSelectSuggestion(item) {
+  if (item.kind === 'edition') {
+    state.filters.set('editions.exact', new Set([item.title]));
+    state.text = '';
+    search();
+  } else if (item.kind === 'card') {
+    state.text = item.title.includes(' ') ? `"${item.title}"` : item.title;
+    const words = typeWords(item.type);
+    if (words.length) state.filters.set('type', new Set(words));
+    search();
+  } else {
+    state.text = item.title;
+    search();
+  }
+}
+
+// Type-line words as facet values. The `type` field is analysed, so its facet
+// buckets are single lowercased words ("Creature — Spirit" -> creature, spirit).
+function typeWords(typeLine) {
+  if (!typeLine) return [];
+  return typeLine
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => w.replace(/[^a-z]/g, ''))
+    .filter(Boolean);
+}
+
+// Currently selected editions (Set facet values), shared by results/details/gallery.
+function selectedEditions() {
+  return state.filters.get('editions.exact') || null;
+}
+
+function handleOpenGallery(card, focusSrc) {
+  openGallery(card, focusSrc, selectedEditions());
+}
+
+function handleOpenDetails(card) {
+  openDetails(card, { onOpenGallery: handleOpenGallery, editions: selectedEditions() });
+}
+
 function toggleFilter(field, value) {
   let set = state.filters.get(field);
   if (!set) {
@@ -204,9 +247,10 @@ async function loadMore() {
     state.cards = state.cards.concat(hits);
     state.total = data.hits.total.value;
     renderResults(els.results, hits, {
-      onOpenGallery: openGallery,
-      onOpenDetails: openDetails,
+      onOpenGallery: handleOpenGallery,
+      onOpenDetails: handleOpenDetails,
       append: true,
+      editions: selectedEditions(),
     });
   } catch (e) {
     if (myGen === gen) els.loadMore.textContent = `${t('error')} (${e.message})`;
@@ -227,8 +271,9 @@ function renderFacetsAndResults() {
     onMore: expandFacet,
   });
   renderResults(els.results, state.cards, {
-    onOpenGallery: openGallery,
-    onOpenDetails: openDetails,
+    onOpenGallery: handleOpenGallery,
+    onOpenDetails: handleOpenDetails,
+    editions: selectedEditions(),
   });
 }
 

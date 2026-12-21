@@ -3,7 +3,7 @@
 import { autocomplete } from './es.js';
 import { t } from './i18n.js';
 
-export function attachAutocomplete(input, onCommit, onClear) {
+export function attachAutocomplete(input, onSelect, onSearch, onClear) {
   const list = document.createElement('div');
   list.className = 'autocomplete';
   list.hidden = true;
@@ -111,15 +111,17 @@ export function attachAutocomplete(input, onCommit, onClear) {
   }
 
   // Multi-word card titles become a phrase search (the Android app quotes them;
-  // we use " for exact phrase matches). Editions and tokens stay plain text.
+  // we use " for exact phrase matches). Tokens stay plain text. An edition
+  // selection clears the input — it is applied as the Set facet, not a text
+  // search (see app.js onSelectSuggestion).
   function commit(item) {
     const value =
       item.kind === 'card' && item.title.includes(' ') ? `"${item.title}"` : item.title;
-    input.value = value;
+    input.value = item.kind === 'edition' ? '' : value;
     updateClear();
     cancelPending();
     close();
-    onCommit(value);
+    onSelect(item);
   }
 
   async function fetchSuggestions() {
@@ -156,7 +158,7 @@ export function attachAutocomplete(input, onCommit, onClear) {
         // Search the typed text; cancel pending autocomplete so the dropdown
         // does not reappear after the search.
         cancelPending();
-        onCommit(input.value);
+        onSearch(input.value);
       }
       return;
     }
@@ -176,7 +178,7 @@ export function attachAutocomplete(input, onCommit, onClear) {
         // autocomplete so it does not reappear after the search.
         cancelPending();
         close();
-        onCommit(input.value);
+        onSearch(input.value);
       }
     } else if (e.key === 'Escape') {
       close();

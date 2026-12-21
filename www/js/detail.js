@@ -2,7 +2,7 @@
 import { t } from './i18n.js';
 import { openModal, closeModal } from './modal.js';
 import { renderCost, renderDescription } from './mana.js';
-import { formatPrice, cardTitle } from './results.js';
+import { formatPrice, cardTitle, visiblePubs } from './results.js';
 
 function section(label, node) {
   const wrap = document.createElement('div');
@@ -32,7 +32,7 @@ function inlineText(values, sep = ', ') {
 }
 
 export function openDetails(card, opts = {}) {
-  const { onOpenGallery } = opts;
+  const { onOpenGallery, editions } = opts;
 
   const panel = document.createElement('div');
   panel.className = 'detail';
@@ -55,7 +55,7 @@ export function openDetails(card, opts = {}) {
   panel.appendChild(header);
 
   // Main card image — click to view it enlarged in the lightbox.
-  const pubs = card.publications || [];
+  const pubs = visiblePubs(card, editions);
   const mainSrc = pubs.map((p) => p.image || p.editionImage).find(Boolean);
   if (mainSrc && onOpenGallery) {
     const btn = document.createElement('button');

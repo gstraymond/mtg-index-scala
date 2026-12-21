@@ -61,9 +61,12 @@ export function searchCards(state) {
 // are "token-…", "edition-…", "special-…". (Classifying on `_source` alone
 // misses editions without a stdEditionCode, e.g. "Planechase 2012 Planes").
 // Editions carrying a stdEditionCode also expose it as `code` for the set icon.
-// Selection is always a text search (see autocomplete.js). Plain prefix
-// matching on purpose: the Android app's fuzzy completion measurably degrades
-// suggestions on this index (exact prefix matches and editions get crowded out).
+// Selection behaviour (see app.js onSelectSuggestion): an edition applies the
+// Set facet (no text search); a card puts its name in the text search and its
+// type words in the Type facet; tokens/plain text stay a text search. Plain
+// prefix matching on purpose: the Android app's fuzzy completion measurably
+// degrades suggestions on this index (exact prefix matches and editions get
+// crowded out).
 export async function autocomplete(text, size = 10) {
   const source = {
     size: 0,

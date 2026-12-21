@@ -40,6 +40,15 @@ export function cardTitle(card) {
   return (getLang() === 'fr' && card.frenchTitle) ? card.frenchTitle : card.title;
 }
 
+// Publications to display. When Set facet values are selected, keep only the
+// publications whose edition name matches one of them, so images and prices
+// reflect the chosen edition(s).
+export function visiblePubs(card, editions) {
+  const pubs = card.publications || [];
+  if (!editions || editions.size === 0) return pubs;
+  return pubs.filter((p) => editions.has(p.edition));
+}
+
 function pubThumb(pub) {
   const src = pub.image || pub.editionImage;
   if (!src) return null;
@@ -65,7 +74,7 @@ function pubThumb(pub) {
 }
 
 export function renderResults(container, hits, opts) {
-  const { onOpenGallery, onOpenDetails, append } = opts;
+  const { onOpenGallery, onOpenDetails, append, editions } = opts;
   if (!append) container.textContent = '';
 
   if (!hits.length) {
@@ -117,7 +126,7 @@ export function renderResults(container, hits, opts) {
     details.className = 'btn-details';
     details.textContent = t('details');
     // Pass the gallery handler so the detail dialog can enlarge the card.
-    details.addEventListener('click', () => onOpenDetails(card, { onOpenGallery }));
+    details.addEventListener('click', () => onOpenDetails(card));
     line2.appendChild(details);
     row.appendChild(line2);
 
@@ -129,8 +138,8 @@ export function renderResults(container, hits, opts) {
       row.appendChild(desc);
     }
 
-    // Line 4: publication thumbnails
-    const pubs = card.publications || [];
+    // Line 4: publication thumbnails (filtered by the selected Set facet)
+    const pubs = visiblePubs(card, editions);
     if (pubs.length) {
       const thumbs = document.createElement('div');
       thumbs.className = 'pub-thumbs';
