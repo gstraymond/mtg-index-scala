@@ -147,6 +147,16 @@ button { font: inherit; cursor: pointer; }
 
 .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
 
+/* Search submit: compact icon-only loupe button */
+.btn-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  padding: 0;
+}
+.btn-search svg { width: 20px; height: 20px; display: block; }
+
 /* Facet toggle only matters on small screens */
 .btn-facets-toggle { display: none; }
 

@@ -118,7 +118,8 @@ function applyChromeText() {
   els.title.textContent = t('siteTitle');
   els.tagline.textContent = t('tagline');
   els.input.placeholder = t('searchPlaceholder');
-  els.searchBtn.textContent = t('search');
+  els.searchBtn.title = t('search');
+  els.searchBtn.setAttribute('aria-label', t('search'));
   // Language toggle: both flags stay visible, the inactive one is greyed out.
   els.langBtn.title = t('language');
   els.langBtn.setAttribute('aria-label', t('language'));
