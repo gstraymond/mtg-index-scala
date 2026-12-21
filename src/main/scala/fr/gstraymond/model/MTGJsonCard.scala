@@ -68,10 +68,10 @@ case class MTGJsonRetail(
 )
 
 object MTGJsonFormats {
-  implicit val mtgJsonEditionFormat: JsonValueCodec[MTGJsonAllPrintings] =
+  given mtgJsonEditionFormat: JsonValueCodec[MTGJsonAllPrintings] =
     JsonCodecMaker.make(CodecMakerConfig.withTransientEmpty(false))
 
   @nowarn
-  implicit val mtgJsonAllPricesFormat: JsonValueCodec[MTGJsonAllPrices] =
+  given mtgJsonAllPricesFormat: JsonValueCodec[MTGJsonAllPrices] =
     JsonCodecMaker.make(CodecMakerConfig.withTransientEmpty(false).withMapMaxInsertNumber(100000))
 }

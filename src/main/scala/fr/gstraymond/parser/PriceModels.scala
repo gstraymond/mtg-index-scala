@@ -12,6 +12,6 @@ object PriceModels {
 
   case class Price(normal: Option[Double], foil: Option[Double])
 
-  implicit val cardPriceFormat: JsonValueCodec[Map[String, CardPricePartial]] =
+  given cardPriceFormat: JsonValueCodec[Map[String, CardPricePartial]] =
     JsonCodecMaker.make(CodecMakerConfig.withTransientEmpty(false).withMapMaxInsertNumber(1_000_000))
 }

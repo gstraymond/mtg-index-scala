@@ -18,7 +18,7 @@ object IndexerModels {
 
   case class Suggest(input: String, weight: Option[Int] = None)
 
-  implicit val AutocompleteCodec: JsonValueCodec[Autocomplete] =
+  given AutocompleteCodec: JsonValueCodec[Autocomplete] =
     JsonCodecMaker.make[Autocomplete](CodecMakerConfig.withTransientEmpty(false))
 
   case class Index(index: IndexId)
@@ -26,12 +26,12 @@ object IndexerModels {
   case class IndexId(_id: String)
 
   @nowarn
-  implicit val IndexCodec: JsonValueCodec[Index] =
+  given IndexCodec: JsonValueCodec[Index] =
     JsonCodecMaker.make[Index](CodecMakerConfig.withTransientEmpty(false))
 
   case class RuleVersion(filename: String)
 
   @nowarn
-  implicit val RuleVersionCodec: JsonValueCodec[RuleVersion] =
+  given RuleVersionCodec: JsonValueCodec[RuleVersion] =
     JsonCodecMaker.make[RuleVersion](CodecMakerConfig.withTransientEmpty(false))
 }

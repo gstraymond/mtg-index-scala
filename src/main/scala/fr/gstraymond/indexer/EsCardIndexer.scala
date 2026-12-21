@@ -3,7 +3,7 @@ package fr.gstraymond.indexer
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import fr.gstraymond.indexer.IndexerModels.*
 import fr.gstraymond.model.MTGCard
-import fr.gstraymond.model.MTGCardFormat.*
+import fr.gstraymond.model.MTGCardFormat.given
 
 object EsCardIndexer extends EsIndexer[MTGCard] {
 

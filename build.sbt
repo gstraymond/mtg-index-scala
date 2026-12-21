@@ -18,6 +18,7 @@ lazy val root = (project in file("."))
     libraryDependencies ++= List(
       jsoup,
       jsoniter_core,
+      jsoniter_macros,
       scribe,
       sttp
     ),
@@ -36,9 +37,3 @@ lazy val root = (project in file("."))
       "-source:future-migration"
     )
   )
-  .dependsOn(macros)
-
-// TODO can be merged in root
-lazy val macros = project.settings(
-  libraryDependencies += jsoniter_macros % "compile-internal"
-)

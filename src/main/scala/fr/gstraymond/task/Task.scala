@@ -34,10 +34,10 @@ trait Task[A <: Matchable] extends Log {
 
   def process: Future[A]
 
-  import fr.gstraymond.model.MTGCardFormat.*
-  import fr.gstraymond.model.MTGJsonFormats.*
-  import fr.gstraymond.model.ScrapedFormatFormat.*
-  import fr.gstraymond.rules.model.RuleFormats.*
+  import fr.gstraymond.model.MTGCardFormat.given
+  import fr.gstraymond.model.MTGJsonFormats.given
+  import fr.gstraymond.model.ScrapedFormatFormat.given
+  import fr.gstraymond.rules.model.RuleFormats.given
   import fr.gstraymond.parser.PriceModels.*
 
   protected def storeMTGCards(cards: Seq[MTGCard]) = {

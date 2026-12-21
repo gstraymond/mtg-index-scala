@@ -11,6 +11,6 @@ case class RuleLink(id: String, start: Int, end: Int)
 case class Rules(filename: String, rules: Seq[Rule])
 
 object RuleFormats {
-  implicit val RulesCodec: JsonValueCodec[Rules] =
+  given RulesCodec: JsonValueCodec[Rules] =
     JsonCodecMaker.make[Rules](CodecMakerConfig.withTransientEmpty(false))
 }

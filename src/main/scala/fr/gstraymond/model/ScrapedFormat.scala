@@ -12,6 +12,6 @@ case class ScrapedFormat(
 )
 
 object ScrapedFormatFormat {
-  implicit val ScrapedFormatCodec: JsonValueCodec[Seq[ScrapedFormat]] =
+  given ScrapedFormatCodec: JsonValueCodec[Seq[ScrapedFormat]] =
     JsonCodecMaker.make[Seq[ScrapedFormat]](CodecMakerConfig.withTransientEmpty(false))
 }

@@ -2,7 +2,7 @@ package fr.gstraymond.indexer
 
 import com.github.plokhotnyuk.jsoniter_scala.core.*
 import fr.gstraymond.indexer.IndexerModels.*
-import fr.gstraymond.rules.model.RuleFormats.*
+import fr.gstraymond.rules.model.RuleFormats.given
 import fr.gstraymond.rules.model.Rules
 
 object EsRulesIndexer extends EsIndexer[Rules] {
