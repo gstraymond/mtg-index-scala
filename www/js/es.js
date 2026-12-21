@@ -54,6 +54,28 @@ export function searchCards(state) {
   return uriSearch(SEARCH_URL, buildSource(state));
 }
 
+// Start search (Android parity, SearchOptions.START_SEARCH_OPTIONS): match_all,
+// a single hit sorted by newest publication date. Used on the default screen to
+// derive the newest edition (app.js renderLatestEdition). Facets are still
+// aggregated so the sidebar shows the full distribution, as in the app.
+export function startSearch(facetSizes) {
+  const aggs = {};
+  for (const [field, size] of facetSizes) {
+    aggs[aggKey(field)] = { terms: { field, size } };
+  }
+  return uriSearch(SEARCH_URL, {
+    query: { match_all: {} },
+    from: 0,
+    size: 1,
+    aggs,
+    track_total_hits: true,
+    sort: [
+      { 'publications.editionReleaseDate': { order: 'desc' } },
+      { 'publications.collectorNumber.keyword': { order: 'desc' } },
+    ],
+  });
+}
+
 // Title autocomplete via the completion suggester on the `autocomplete` index.
 // The `suggest` field pools card titles, frequent tokens, editions and specials
 // (as in the Android app). Kind comes from the document id prefix (see

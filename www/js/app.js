@@ -1,7 +1,7 @@
 // App orchestrator: owns state, wires the UI, runs searches.
 import { FACETS, PAGE_SIZE, FACET_SIZE } from './config.js';
 import { setLang, getLang, t } from './i18n.js';
-import { searchCards } from './es.js';
+import { searchCards, startSearch } from './es.js';
 import { renderFacets } from './facets.js';
 import { renderResults } from './results.js';
 import { openDetails } from './detail.js';
@@ -289,6 +289,28 @@ async function search() {
   els.status.textContent = t('loading');
   els.status.className = 'status';
   try {
+    if (isStartSearch()) {
+      // Default screen (no text, no filters): Android parity — no cards, just a
+      // suggestion banner for the newest edition plus a Browse button.
+      const data = await startSearch(state.facetSizes);
+      lastData = data;
+      state.cards = [];
+      state.total = data.hits.total.value;
+      els.status.textContent = '';
+      els.loadMore.textContent = '';
+      els.pagination.textContent = '';
+      renderFacets(els.facets, {
+        aggregations: data.aggregations || {},
+        filters: state.filters,
+        facetDefs: FACETS,
+        sizes: state.facetSizes,
+        onToggle: toggleFilter,
+        onMore: expandFacet,
+      });
+      renderLatestEdition(data);
+      renderFilterBar();
+      return;
+    }
     const data = await searchCards({
       text: state.text,
       filters: state.filters,
@@ -309,9 +331,76 @@ async function search() {
   }
 }
 
+// The start screen: empty text and no filters (Android parity: query "*", no
+// facets). On this screen the app shows no cards — only the newest-edition
+// suggestion (see renderLatestEdition).
+function isStartSearch() {
+  return !state.text.trim() && state.filters.size === 0;
+}
+
+// Newest edition from the start search's first hit (Android parity: the hit with
+// the newest publication date, then its most recent publication's edition).
+function newestEdition(data) {
+  const hit = data.hits.hits[0];
+  const pubs = (hit && hit._source && hit._source.publications) || [];
+  let edition = null;
+  let maxDate = 0;
+  for (const p of pubs) {
+    const d = p.editionReleaseDate || 0;
+    if (d > maxDate) {
+      maxDate = d;
+      edition = p.edition;
+    }
+  }
+  return edition;
+}
+
+// Default-screen banner (Android parity, search_last_extension + snackbar_show):
+// "<b>N</b> cards total / <b>X</b> is the newest set" with a Browse button that
+// runs the search with the Set facet = X.
+function renderLatestEdition(data) {
+  els.results.textContent = '';
+  const edition = newestEdition(data);
+  if (!edition) return; // nothing derivable; leave the results area empty
+
+  const banner = document.createElement('div');
+  banner.className = 'latest-banner';
+
+  const line1 = document.createElement('p');
+  const total = document.createElement('b');
+  total.textContent = String(state.total);
+  line1.appendChild(total);
+  line1.appendChild(document.createTextNode(` ${t('latestCards')}`));
+  banner.appendChild(line1);
+
+  const line2 = document.createElement('p');
+  const name = document.createElement('b');
+  name.textContent = edition;
+  line2.appendChild(name);
+  line2.appendChild(document.createTextNode(` ${t('latestNewest')}`));
+  banner.appendChild(line2);
+
+  const browse = document.createElement('button');
+  browse.type = 'button';
+  browse.className = 'btn-browse';
+  browse.textContent = t('browse');
+  browse.addEventListener('click', () => {
+    // Android parity: Browse executes the search with the Set facet = newest edition.
+    state.filters.set('editions.exact', new Set([edition]));
+    state.text = '';
+    els.input.value = '';
+    pushUrl();
+    search();
+  });
+  banner.appendChild(browse);
+
+  els.results.appendChild(banner);
+}
+
 // Append the next batch when scrolled to the bottom (infinite scroll, app parity:
 // from = number of cards already loaded, facets are not re-rendered on append).
 async function loadMore() {
+  if (isStartSearch()) return; // the default screen shows no cards to page through
   if (state.loading || state.cards.length >= state.total) return;
   const myGen = gen;
   state.loading = true;
