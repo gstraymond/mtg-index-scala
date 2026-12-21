@@ -146,6 +146,9 @@ function toggleLang() {
   pushUrl();
   if (lastData) renderFacetsAndResults();
   renderFilterBar();
+  // Re-render the results-count line so its label follows the new language
+  // (renderFacetsAndResults only refreshes the banner / card list).
+  if (lastData && !isStartSearch()) renderPagination(lastData);
 }
 
 // Theme toggle: flip data-theme, persist the manual choice, sync the icons,
