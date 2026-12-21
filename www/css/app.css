@@ -147,17 +147,17 @@ button { font: inherit; cursor: pointer; }
 
 .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
 
-/* Search submit: compact icon-only loupe button, placed left of the field
-   (order: -1) so it aligns with the site icon on the left of the header. */
+/* Search submit: compact icon-only loupe button (right of the field). The
+   loupe is mirrored (scaleX(-1)) so its handle points bottom-left, matching
+   the site icon. */
 .btn-search {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 44px;
-  order: -1;
   padding: 0;
 }
-.btn-search svg { width: 20px; height: 20px; display: block; }
+.btn-search svg { width: 20px; height: 20px; display: block; transform: scaleX(-1); }
 
 /* Facet toggle only matters on small screens */
 .btn-facets-toggle { display: none; }
