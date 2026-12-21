@@ -385,11 +385,12 @@ function newestPublication(data) {
   return pub;
 }
 
-// Release date as "Nov 2026" / "nov. 2026" in the selected language.
+// Release date as a full date: "November 13, 2026" / "13 novembre 2026".
 function releaseDate(ts) {
   if (!ts) return '';
   return new Date(ts).toLocaleDateString(getLang() === 'fr' ? 'fr' : 'en', {
-    month: 'short',
+    day: 'numeric',
+    month: 'long',
     year: 'numeric',
   });
 }
