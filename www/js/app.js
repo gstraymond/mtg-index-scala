@@ -202,6 +202,8 @@ function applyUrlState(historyState) {
 }
 
 function commitText(value) {
+  // Drop focus so the mobile virtual keyboard closes on submit.
+  els.input.blur();
   state.text = value;
   pushUrl();
   search();
@@ -213,6 +215,8 @@ function commitText(value) {
 // name in the text search and its type words in the Type facet, tokens stay a
 // plain text search.
 function onSelectSuggestion(item) {
+  // Drop focus so the mobile virtual keyboard closes on submit.
+  els.input.blur();
   state.filters.clear();
   if (item.kind === 'edition') {
     state.filters.set('editions.exact', new Set([item.title]));
