@@ -7,6 +7,7 @@ import { renderResults } from './results.js';
 import { openDetails } from './detail.js';
 import { openGallery } from './lightbox.js';
 import { attachAutocomplete } from './autocomplete.js';
+import { buildQuery, parseQuery } from './urlstate.js';
 
 const state = {
   text: '',
@@ -15,6 +16,7 @@ const state = {
   total: 0,
   loading: false,
   lang: 'en',
+  theme: 'light',
   facetSizes: new Map(),
 };
 for (const f of FACETS) state.facetSizes.set(f.field, FACET_SIZE);
@@ -23,12 +25,26 @@ const els = {};
 let lastData = null;
 let gen = 0; // bumped on every reset; stale loadMore responses are discarded
 
+// Defaults that decide what belongs in the URL: lang from the browser, theme
+// from the OS. lang/theme are only written to the URL when they differ.
+const DEFAULT_LANG = (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+function osTheme() {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function storedTheme() {
+  return localStorage.getItem('theme') || osTheme();
+}
+
 function $(id) {
   return document.getElementById(id);
 }
 
 function init() {
-  state.lang = (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  // Restore the shareable state from the URL (text, filters, lang, theme).
+  const parsed = parseQuery(location.search);
+  state.text = parsed.text;
+  state.filters = parsed.filters;
+  state.lang = parsed.lang || DEFAULT_LANG;
   setLang(state.lang);
 
   els.title = $('site-title');
@@ -46,9 +62,21 @@ function init() {
   els.disclaimer = $('disclaimer');
   els.loadMore = $('load-more');
 
+  // Theme: a URL param wins; otherwise the saved choice / OS (head script).
+  if (parsed.theme) {
+    state.theme = parsed.theme;
+    document.documentElement.dataset.theme = parsed.theme;
+  } else {
+    state.theme = document.documentElement.dataset.theme;
+  }
+
+  // Reflect the restored text search in the input box.
+  els.input.value = state.text;
+
   applyChromeText();
   attachAutocomplete(els.input, onSelectSuggestion, commitText, () => {
     state.text = '';
+    pushUrl();
     search();
   });
 
@@ -70,6 +98,12 @@ function init() {
   els.langBtn.addEventListener('click', toggleLang);
   els.themeBtn.addEventListener('click', toggleTheme);
   initTheme();
+
+  // Back/forward navigation restores a previous URL state. The current entry's
+  // lang/theme are stashed in the history state object so they survive even when
+  // omitted from the query string (non-default-only), giving a precise restore.
+  history.replaceState({ lang: state.lang, theme: state.theme }, '', location.pathname + location.search);
+  window.addEventListener('popstate', (e) => applyUrlState(e.state));
 
   // Infinite scroll: load the next batch when the bottom sentinel enters the viewport.
   const sentinel = new IntersectionObserver((entries) => {
@@ -100,16 +134,20 @@ function toggleLang() {
   state.lang = state.lang === 'fr' ? 'en' : 'fr';
   setLang(state.lang);
   applyChromeText();
+  pushUrl();
   if (lastData) renderFacetsAndResults();
   renderFilterBar();
 }
 
-// Theme toggle: flip data-theme, persist the manual choice, sync the icons.
+// Theme toggle: flip data-theme, persist the manual choice, sync the icons,
+// and reflect the choice in the URL.
 function toggleTheme() {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  const next = state.theme === 'dark' ? 'light' : 'dark';
+  state.theme = next;
   document.documentElement.dataset.theme = next;
   localStorage.setItem('theme', next);
   applyThemeUI(next);
+  pushUrl();
 }
 
 // data-theme is already set by the inline head script (saved choice, else OS).
@@ -130,8 +168,41 @@ function applyThemeUI(theme) {
   }
 }
 
+// Reflect the current state in the URL (shareable). pushState so the back
+// button walks previous searches/filters. Skipped when the URL is unchanged.
+function pushUrl() {
+  const query = buildQuery({
+    text: state.text,
+    filters: state.filters,
+    lang: state.lang,
+    theme: state.theme,
+    defaultLang: DEFAULT_LANG,
+    defaultTheme: osTheme(),
+  });
+  const href = location.pathname + query;
+  if (href === location.pathname + location.search) return;
+  history.pushState({ lang: state.lang, theme: state.theme }, '', href);
+}
+
+// Restore state from the current URL (back/forward navigation). lang/theme come
+// from the history state object (precise); text/filters from the query string.
+function applyUrlState(historyState) {
+  const parsed = parseQuery(location.search);
+  state.text = parsed.text;
+  state.filters = parsed.filters;
+  state.lang = (historyState && historyState.lang) || parsed.lang || DEFAULT_LANG;
+  state.theme = (historyState && historyState.theme) || parsed.theme || storedTheme();
+  els.input.value = state.text;
+  setLang(state.lang);
+  document.documentElement.dataset.theme = state.theme;
+  applyChromeText();
+  applyThemeUI(state.theme);
+  search();
+}
+
 function commitText(value) {
   state.text = value;
+  pushUrl();
   search();
 }
 
@@ -142,14 +213,17 @@ function onSelectSuggestion(item) {
   if (item.kind === 'edition') {
     state.filters.set('editions.exact', new Set([item.title]));
     state.text = '';
+    pushUrl();
     search();
   } else if (item.kind === 'card') {
     state.text = item.title.includes(' ') ? `"${item.title}"` : item.title;
     const words = typeWords(item.type);
     if (words.length) state.filters.set('type', new Set(words));
+    pushUrl();
     search();
   } else {
     state.text = item.title;
+    pushUrl();
     search();
   }
 }
@@ -187,6 +261,7 @@ function toggleFilter(field, value) {
   if (set.has(value)) set.delete(value);
   else set.add(value);
   if (set.size === 0) state.filters.delete(field);
+  pushUrl();
   search();
 }
 
@@ -198,6 +273,7 @@ function expandFacet(field) {
 
 function clearFilters() {
   state.filters.clear();
+  pushUrl();
   search();
 }
 
