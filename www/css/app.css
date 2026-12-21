@@ -237,6 +237,7 @@ button { font: inherit; cursor: pointer; }
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-bottom: 12px;
   /* Sticky just below the header so the active-filter chips and the Clear
@@ -397,17 +398,15 @@ button { font: inherit; cursor: pointer; }
 
 .facet-more:hover { text-decoration: underline; }
 
-/* ---------- Pagination ---------- */
+/* ---------- Result count ---------- */
 
-.pagination {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
+/* Right-aligned inside the sticky filter bar (replaces the old pagination line). */
+.filter-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
 }
-
-.page-info { color: var(--muted); font-size: 14px; }
 
 .page-btn {
   padding: 6px 12px;

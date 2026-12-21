@@ -58,7 +58,6 @@ function init() {
   els.filterBar = $('filter-bar');
   els.facets = $('facets');
   els.results = $('results');
-  els.pagination = $('pagination');
   els.status = $('status');
   els.disclaimer = $('disclaimer');
   els.loadMore = $('load-more');
@@ -146,9 +145,6 @@ function toggleLang() {
   pushUrl();
   if (lastData) renderFacetsAndResults();
   renderFilterBar();
-  // Re-render the results-count line so its label follows the new language
-  // (renderFacetsAndResults only refreshes the banner / card list).
-  if (lastData && !isStartSearch()) renderPagination(lastData);
 }
 
 // Theme toggle: flip data-theme, persist the manual choice, sync the icons,
@@ -326,7 +322,6 @@ async function search() {
       state.total = data.hits.total.value;
       els.status.textContent = '';
       els.loadMore.textContent = '';
-      renderStartTotal();
       renderFacets(els.facets, {
         aggregations: data.aggregations || {},
         filters: state.filters,
@@ -352,7 +347,6 @@ async function search() {
     els.status.textContent = '';
     renderFacetsAndResults();
     renderFilterBar();
-    renderPagination(data);
   } catch (e) {
     els.status.textContent = `${t('error')} (${e.message})`;
     els.status.className = 'status error';
@@ -488,9 +482,8 @@ function renderFacetsAndResults() {
   });
   if (isStartSearch()) {
     // Default screen: keep the newest-edition banner (re-rendered in the new
-    // language) and the total in the results-count line.
+    // language); the total count is rendered by renderFilterBar.
     renderLatestEdition(lastData);
-    renderStartTotal();
   } else {
     renderResults(els.results, state.cards, {
       onOpenGallery: handleOpenGallery,
@@ -529,26 +522,14 @@ function renderFilterBar() {
     clear.addEventListener('click', clearFilters);
     els.filterBar.appendChild(clear);
   }
-}
-
-// Infinite scroll: show the total result count only (no page buttons).
-function renderPagination(data) {
-  els.pagination.textContent = '';
-  const total = data.hits.total.value;
-  const info = document.createElement('span');
-  info.className = 'page-info';
-  info.textContent = `${formatCount(total)} ${total === 1 ? t('result') : t('results')}`;
-  els.pagination.appendChild(info);
-}
-
-// Default screen: show the total card count in the results-count line (where the
-// search-result count normally appears), since there are no cards to page through.
-function renderStartTotal() {
-  els.pagination.textContent = '';
-  const info = document.createElement('span');
-  info.className = 'page-info';
-  info.textContent = `${formatCount(state.total)} ${t('latestCards')}`;
-  els.pagination.appendChild(info);
+  // Result count, right-aligned in the same sticky bar: the start screen shows
+  // the total card count, a search shows the result count.
+  const count = document.createElement('span');
+  count.className = 'filter-count';
+  count.textContent = isStartSearch()
+    ? `${formatCount(state.total)} ${t('latestCards')}`
+    : `${formatCount(state.total)} ${state.total === 1 ? t('result') : t('results')}`;
+  els.filterBar.appendChild(count);
 }
 
 document.addEventListener('DOMContentLoaded', init);
