@@ -1,5 +1,5 @@
 // Card detail dialog.
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 import { openModal, closeModal } from './modal.js';
 import { renderCost, renderDescription } from './mana.js';
 import { formatPrice, cardTitle, visiblePubs } from './results.js';
@@ -30,6 +30,16 @@ function inlineText(values, sep = ', ') {
   const span = document.createElement('span');
   span.textContent = (values || []).join(sep) || '—';
   return span;
+}
+
+// Release date as a short "month year" (e.g. "November 2026" / "novembre 2026"),
+// shown on the printing / other-edition rows.
+function shortReleaseDate(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleDateString(getLang() === 'fr' ? 'fr' : 'en', {
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
 // One printing row: thumbnail + set icon + clickable edition name + meta
@@ -77,6 +87,9 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
   const meta = document.createElement('span');
   meta.className = 'detail-pub-meta';
   const parts = [];
+  // Release date (short "month year") first, then rarity, collector number, prices.
+  const date = shortReleaseDate(pub.editionReleaseDate);
+  if (date) parts.push(date);
   if (pub.rarity) parts.push(pub.rarity);
   if (pub.collectorNumber) parts.push(`#${pub.collectorNumber}`);
   const price = formatPrice(pub.price);
@@ -147,9 +160,6 @@ export function openDetails(card, opts = {}) {
   if (card.power != null && card.toughness != null) {
     facts.appendChild(fact(t('powerToughness'), `${card.power} / ${card.toughness}`));
   }
-  if (card.rarities && card.rarities.length) {
-    facts.appendChild(fact(t('rarity'), inlineText(card.rarities)));
-  }
   panel.appendChild(facts);
 
   // Description
@@ -162,13 +172,13 @@ export function openDetails(card, opts = {}) {
 
   // Attributes
   if (card.formats && card.formats.length) {
-    panel.appendChild(section(t('formats'), inlineText(card.formats)));
+    panel.appendChild(section(t('formats'), textList(card.formats)));
   }
   if (card.land && card.land.length) {
     panel.appendChild(section(t('editions'), inlineText(card.land)));
   }
   if (card.special && card.special.length) {
-    panel.appendChild(section('Special', inlineText(card.special)));
+    panel.appendChild(section('Special', textList(card.special)));
   }
   if (card.loyalty) panel.appendChild(fact('Loyalty', card.loyalty));
 
