@@ -255,7 +255,24 @@ function handleOpenGallery(card, focusSrc) {
 }
 
 function handleOpenDetails(card) {
-  openDetails(card, { onOpenGallery: handleOpenGallery, editions: selectedEditions() });
+  openDetails(card, {
+    onOpenGallery: handleOpenGallery,
+    onSearchEdition: handleSearchEdition,
+    editions: selectedEditions(),
+  });
+}
+
+// Edition name clicked in the detail dialog: search the complete edition.
+// Mirrors the autocomplete edition selection (onSelectSuggestion): text and
+// facets are dropped so the result is exactly that edition's cards. The
+// dialog is already closed by detail.js before this runs.
+function handleSearchEdition(edition) {
+  state.filters.clear();
+  state.filters.set('editions.exact', new Set([edition]));
+  state.text = '';
+  els.input.value = '';
+  pushUrl();
+  search();
 }
 
 function toggleFilter(field, value) {

@@ -31,8 +31,45 @@ function inlineText(values, sep = ', ') {
   return span;
 }
 
+// Set symbol shown to the left of each edition name (Android parity:
+// SetImageGetter loads sets/<stdEditionCode>/<rarityCode> from the app assets).
+// The backend precomputes the icon URL (editionImage); when it is missing or
+// fails we rebuild it from the std set code with the rarity fallback chain
+// M > R > S > U > C (same as autocomplete.js). Sets without a std code
+// (e.g. promotional Planechases) have no icon at all.
+function setIconImg(pub) {
+  const attempts = [];
+  if (pub.editionImage) attempts.push(pub.editionImage);
+  const code = pub.stdEditionCode;
+  if (code) {
+    const base = `https://raw.githubusercontent.com/mtg-search/pics/master/sets/${code}/`;
+    const rarities = [];
+    if (pub.rarityCode) rarities.push(pub.rarityCode);
+    for (const r of ['M', 'R', 'S', 'U', 'C']) {
+      if (!rarities.includes(r)) rarities.push(r);
+    }
+    for (const r of rarities) {
+      const url = base + r + '.gif';
+      if (!attempts.includes(url)) attempts.push(url);
+    }
+  }
+  if (!attempts.length) return null;
+  const img = document.createElement('img');
+  img.className = 'set-icon';
+  img.loading = 'lazy';
+  img.alt = '';
+  let i = 0;
+  img.src = attempts[0];
+  img.addEventListener('error', () => {
+    i += 1;
+    if (i < attempts.length) img.src = attempts[i];
+    else img.remove();
+  });
+  return img;
+}
+
 export function openDetails(card, opts = {}) {
-  const { onOpenGallery, editions } = opts;
+  const { onOpenGallery, onSearchEdition, editions } = opts;
 
   const panel = document.createElement('div');
   panel.className = 'detail';
@@ -135,10 +172,24 @@ export function openDetails(card, opts = {}) {
 
       const info = document.createElement('div');
       info.className = 'detail-pub-info';
-      const name = document.createElement('span');
+      // Name line: set symbol + edition name.
+      const titleRow = document.createElement('div');
+      titleRow.className = 'detail-pub-title';
+      const icon = setIconImg(pub);
+      if (icon) titleRow.appendChild(icon);
+      // Edition name is clickable: closes the dialog and searches the complete
+      // edition (Set facet), mirroring the autocomplete edition selection.
+      const name = document.createElement('button');
+      name.type = 'button';
       name.className = 'detail-pub-edition';
       name.textContent = pub.edition;
-      info.appendChild(name);
+      name.title = t('searchEdition');
+      name.addEventListener('click', () => {
+        closeModal();
+        if (onSearchEdition) onSearchEdition(pub.edition);
+      });
+      titleRow.appendChild(name);
+      info.appendChild(titleRow);
       const meta = document.createElement('span');
       meta.className = 'detail-pub-meta';
       const parts = [];
