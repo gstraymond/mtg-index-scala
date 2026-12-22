@@ -452,6 +452,9 @@ button { font: inherit; cursor: pointer; }
 /* ---------- Latest-edition banner (default screen) ---------- */
 
 .latest-banner {
+  /* The results area is a card grid; span the full row so this renders as a
+     wide banner instead of one (square-ish) grid cell. */
+  grid-column: 1 / -1;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
