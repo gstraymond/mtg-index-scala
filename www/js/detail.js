@@ -204,7 +204,10 @@ export function openDetails(card, opts = {}) {
     info.appendChild(section('Special', textList(card.special)));
   }
 
-  // Printings
+  body.appendChild(info);
+  panel.appendChild(body);
+
+  // Printings — full width, below the two-column body.
   if (pubs.length) {
     const list = document.createElement('div');
     list.className = 'detail-pubs';
@@ -220,7 +223,7 @@ export function openDetails(card, opts = {}) {
       hint.textContent = t('foilHint');
       wrap.appendChild(hint);
     }
-    info.appendChild(section(t('editions'), wrap));
+    panel.appendChild(section(t('editions'), wrap));
   }
 
   // Other editions: when a Set edition is selected, the Printings section is
@@ -250,7 +253,7 @@ export function openDetails(card, opts = {}) {
         hint.textContent = t('foilHint');
         det.appendChild(hint);
       }
-      info.appendChild(det);
+      panel.appendChild(det);
     }
   }
 
@@ -272,11 +275,8 @@ export function openDetails(card, opts = {}) {
       item.appendChild(p);
       list.appendChild(item);
     }
-    info.appendChild(section(t('rulings'), list));
+    panel.appendChild(section(t('rulings'), list));
   }
-
-  body.appendChild(info);
-  panel.appendChild(body);
 
   openModal(panel);
 }
