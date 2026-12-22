@@ -165,9 +165,12 @@ export function openDetails(card, opts = {}) {
   const info = document.createElement('div');
   info.className = 'detail-info';
 
-  // Quick facts
+  // Quick facts — type on the left, casting cost on the right, echoing a real
+  // card (type line at the left, mana cost at the top right).
   const facts = document.createElement('div');
   facts.className = 'detail-facts';
+
+  if (card.type) facts.appendChild(fact(t('type'), card.type));
 
   const costFrag = renderCost(card.castingCost);
   if (costFrag.childNodes.length) {
@@ -177,8 +180,7 @@ export function openDetails(card, opts = {}) {
     facts.appendChild(fact(t('castingCost'), cost));
   }
 
-  if (card.type) facts.appendChild(fact(t('type'), card.type));
-  // Loyalty (planeswalkers) grouped right after the type, in the quick facts.
+  // Loyalty (planeswalkers) / P-T (creatures) follow the type and cost.
   if (card.loyalty) facts.appendChild(fact('Loyalty', card.loyalty));
   if (card.power != null && card.toughness != null) {
     facts.appendChild(fact(t('powerToughness'), `${card.power} / ${card.toughness}`));
