@@ -25,6 +25,19 @@ for (const f of FACETS) state.facetSizes.set(f.field, FACET_SIZE);
 const els = {};
 let lastData = null;
 let gen = 0; // bumped on every reset; stale loadMore responses are discarded
+let scrollObserver = null; // infinite-scroll sentinel observer, kept at module scope so
+                           // loadMore can re-arm it after appending a batch
+
+// Re-arm the sentinel observer. IntersectionObserver only fires on an intersection
+// state *change*; when appended content is shorter than the viewport the sentinel
+// stays inside it and the observer never re-fires, stalling infinite scroll (and
+// doing so depends on viewport height). Unobserve+observe forces a fresh check so
+// a still-visible sentinel reliably triggers the next batch.
+function recheckSentinel() {
+  if (!scrollObserver) return;
+  scrollObserver.unobserve(els.loadMore);
+  scrollObserver.observe(els.loadMore);
+}
 
 // Defaults that decide what belongs in the URL: lang from the browser, theme
 // from the OS. lang/theme are only written to the URL when they differ.
@@ -106,10 +119,10 @@ function init() {
   window.addEventListener('popstate', (e) => applyUrlState(e.state));
 
   // Infinite scroll: load the next batch when the bottom sentinel enters the viewport.
-  const sentinel = new IntersectionObserver((entries) => {
+  scrollObserver = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) loadMore();
   }, { rootMargin: '300px' });
-  sentinel.observe(els.loadMore);
+  scrollObserver.observe(els.loadMore);
 
   search();
 }
@@ -347,6 +360,7 @@ async function search() {
     els.status.textContent = '';
     renderFacetsAndResults();
     renderFilterBar();
+    recheckSentinel(); // sentinel may already sit inside the viewport on tall screens
   } catch (e) {
     els.status.textContent = `${t('error')} (${e.message})`;
     els.status.className = 'status error';
@@ -467,6 +481,7 @@ async function loadMore() {
   } finally {
     state.loading = false;
     if (myGen !== gen || els.loadMore.textContent === t('loading')) els.loadMore.textContent = '';
+    if (myGen === gen) recheckSentinel(); // sentinel may still be in view after appending
   }
 }
 
