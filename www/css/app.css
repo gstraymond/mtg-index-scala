@@ -162,7 +162,11 @@ button { font: inherit; cursor: pointer; }
 /* Facet toggle only matters on small screens */
 .btn-facets-toggle { display: none; }
 
-/* Language toggle: both flags always visible, the inactive one greyed out */
+/* Language toggle: both language codes always visible. Flags are avoided
+   because a flag marks a country, not a language (EN is spoken far beyond the
+   US, FR beyond France); codes are unambiguous and stay readable, unlike a
+   greyed-out flag. The active code uses full text colour, the inactive one is
+   muted — contrast-safe in both themes. */
 .lang-toggle {
   display: inline-flex;
   align-items: center;
@@ -170,16 +174,17 @@ button { font: inherit; cursor: pointer; }
   padding: 7px 10px;
 }
 
-.lang-flag {
-  font-size: 19px;
+.lang-code {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   line-height: 1;
-  filter: grayscale(1);
-  opacity: 0.35;
+  color: var(--muted);
 }
 
-.lang-flag.active {
-  filter: none;
-  opacity: 1;
+.lang-code.active {
+  font-weight: 700;
+  color: var(--text);
 }
 
 /* Theme toggle: both icons always visible, the inactive one greyed out */

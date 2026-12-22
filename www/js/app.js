@@ -133,13 +133,13 @@ function applyChromeText() {
   els.input.placeholder = t('searchPlaceholder');
   els.searchBtn.title = t('search');
   els.searchBtn.setAttribute('aria-label', t('search'));
-  // Language toggle: both flags stay visible, the inactive one is greyed out.
+  // Language toggle: both language codes stay visible, the active one highlighted.
   els.langBtn.title = t('language');
   els.langBtn.setAttribute('aria-label', t('language'));
   els.themeBtn.title = t('theme');
   els.themeBtn.setAttribute('aria-label', t('theme'));
-  for (const flag of els.langBtn.querySelectorAll('.lang-flag')) {
-    flag.classList.toggle('active', flag.dataset.lang === state.lang);
+  for (const code of els.langBtn.querySelectorAll('.lang-code')) {
+    code.classList.toggle('active', code.dataset.lang === state.lang);
   }
   els.disclaimer.textContent = t('disclaimer');
 }
