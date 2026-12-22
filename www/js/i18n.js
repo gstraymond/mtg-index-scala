@@ -3,7 +3,7 @@
 const STRINGS = {
   en: {
     siteTitle: 'MTG Search',
-    tagline: 'Magic: The Gathering card search engine',
+    tagline: 'Search every <em>Magic: The Gathering</em> card',
     searchPlaceholder: 'Search cards… (e.g. "elf enchantment", lo*us, "add three mana")',
     search: 'Search',
     clear: 'Clear',
@@ -46,7 +46,7 @@ const STRINGS = {
   },
   fr: {
     siteTitle: 'MTG Search',
-    tagline: 'Moteur de recherche de cartes Magic: The Gathering',
+    tagline: 'Recherchez toutes les cartes <em>Magic: The Gathering</em>',
     searchPlaceholder: 'Rechercher des cartes… (ex. « elf enchantment », lo*us, « add three mana »)',
     search: 'Rechercher',
     clear: 'Effacer',

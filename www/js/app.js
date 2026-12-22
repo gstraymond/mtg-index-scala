@@ -116,7 +116,7 @@ function init() {
 
 function applyChromeText() {
   els.title.textContent = t('siteTitle');
-  els.tagline.textContent = t('tagline');
+  els.tagline.innerHTML = t('tagline');
   els.input.placeholder = t('searchPlaceholder');
   els.searchBtn.title = t('search');
   els.searchBtn.setAttribute('aria-label', t('search'));
