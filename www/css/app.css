@@ -430,9 +430,15 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- Results ---------- */
 
-.results { display: flex; flex-direction: column; gap: 12px; }
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
 
 .no-results {
+  grid-column: 1 / -1;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -474,21 +480,42 @@ button { font: inherit; cursor: pointer; }
 /* Muted meta line: newest set · release date · total cards. */
 .latest-meta { color: var(--muted); font-size: 13.5px; }
 
-.card-row {
-  background: var(--panel);
+/* One card face per result: a clickable card image that opens the details
+   dialog. The grid is a minimal "spoiler" of card faces — cost, type, P/T,
+   description and prices all live in the details dialog. */
+.card-face {
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px 14px;
+  background: var(--panel);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-face:hover {
+  border-color: var(--accent);
+  transform: translateY(-3px);
   box-shadow: var(--shadow);
 }
 
-.card-line1 {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
+.card-face:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
+.card-face img { display: block; width: 100%; height: auto; }
+
+/* Fallback when a card has no image: show its title so it stays identifiable. */
+.card-face-fallback {
+  display: block;
+  padding: 18px 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Shared with the details dialog: casting cost, oracle text, pub thumbnails. */
 .casting-cost {
   display: inline-flex;
   align-items: center;
@@ -497,43 +524,6 @@ button { font: inherit; cursor: pointer; }
 }
 
 .mtg-icon { vertical-align: middle; }
-
-.card-title { font-weight: 700; font-size: 15.5px; }
-
-.card-french { color: var(--muted); font-size: 13.5px; }
-
-.card-line2 {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.badge-type { background: var(--badge-type-bg); color: var(--badge-type-text); }
-.badge-pt { background: var(--badge-pt-bg); color: var(--badge-pt-text); }
-
-.btn-details {
-  margin-left: auto;
-  padding: 5px 12px;
-  border: 1px solid var(--accent);
-  background: none;
-  color: var(--accent);
-  border-radius: var(--radius);
-  font-size: 13px;
-}
-
-.btn-details:hover { background: var(--accent); color: var(--accent-text); }
 
 .card-description {
   margin: 10px 0 0;
@@ -545,13 +535,6 @@ button { font: inherit; cursor: pointer; }
   font-size: 14px;
   white-space: pre-wrap;
   word-wrap: break-word;
-}
-
-.pub-thumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
 }
 
 .pub-thumb {
@@ -569,18 +552,6 @@ button { font: inherit; cursor: pointer; }
 .pub-thumb:hover { border-color: var(--accent); }
 
 .pub-thumb img { display: block; width: 56px; height: auto; }
-
-.pub-price {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(28, 35, 48, 0.82);
-  color: #fff;
-  font-size: 11px;
-  text-align: center;
-  padding: 1px 0;
-}
 
 /* ---------- Modal (details) ---------- */
 

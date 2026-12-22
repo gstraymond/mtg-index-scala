@@ -1,6 +1,7 @@
-// Results list rendering.
+// Results grid rendering: one card face per card; clicking opens the details
+// dialog. The list is deliberately minimal (a "spoiler" grid of card faces) —
+// cost, type, P/T, description and prices all live in the details dialog.
 import { t, getLang } from './i18n.js';
-import { renderCost, renderDescription } from './mana.js';
 
 // Android-parity price formatting (PublicationView.formatPrice):
 // 0 -> hidden; below 0.1 -> 2 decimals; otherwise -> 2 significant digits.
@@ -41,40 +42,16 @@ export function cardTitle(card) {
 }
 
 // Publications to display. When Set facet values are selected, keep only the
-// publications whose edition name matches one of them, so images and prices
-// reflect the chosen edition(s).
+// publications whose edition name matches one of them, so the face image
+// reflects the chosen edition(s).
 export function visiblePubs(card, editions) {
   const pubs = card.publications || [];
   if (!editions || editions.size === 0) return pubs;
   return pubs.filter((p) => editions.has(p.edition));
 }
 
-function pubThumb(pub) {
-  const src = pub.image || pub.editionImage;
-  if (!src) return null;
-  const a = document.createElement('a');
-  a.className = 'pub-thumb';
-  a.title = `${pub.edition}${pub.rarity ? ` — ${pub.rarity}` : ''}`;
-  const img = document.createElement('img');
-  img.loading = 'lazy';
-  img.src = src;
-  img.alt = pub.edition || '';
-  a.appendChild(img);
-  // Price badge kept in the results (site feature, no Android equivalent).
-  // Fallback: the foil price (marked *) when the publication has no normal
-  // price, so foil-only cards are not price-less in the list.
-  const price = formatPrice(pub.price) ?? formatPrice(pub.foilPrice, true);
-  if (price) {
-    const badge = document.createElement('span');
-    badge.className = 'pub-price';
-    badge.textContent = price;
-    a.appendChild(badge);
-  }
-  return a;
-}
-
 export function renderResults(container, hits, opts) {
-  const { onOpenGallery, onOpenDetails, append, editions } = opts;
+  const { onOpenDetails, append, editions } = opts;
   if (!append) container.textContent = '';
 
   if (!hits.length) {
@@ -89,76 +66,33 @@ export function renderResults(container, hits, opts) {
 
   for (const hit of hits) {
     const card = hit._source;
-    const row = document.createElement('article');
-    row.className = 'card-row';
+    const title = cardTitle(card);
 
-    // Line 1: cost + titles
-    const line1 = document.createElement('div');
-    line1.className = 'card-line1';
-    const cost = document.createElement('span');
-    cost.className = 'casting-cost';
-    cost.appendChild(renderCost(card.castingCost));
-    line1.appendChild(cost);
+    // One clickable face per card: the first visible edition's image, opening
+    // the details dialog. No text/price in the grid (they live in the dialog).
+    const face = document.createElement('button');
+    face.type = 'button';
+    face.className = 'card-face';
+    face.title = title;
+    face.setAttribute('aria-label', title);
 
-    const title = document.createElement('span');
-    title.className = 'card-title';
-    title.textContent = cardTitle(card);
-    line1.appendChild(title);
-    row.appendChild(line1);
-
-    // Line 2: type + P/T
-    const line2 = document.createElement('div');
-    line2.className = 'card-line2';
-    if (card.type) {
-      const type = document.createElement('span');
-      type.className = 'badge badge-type';
-      type.textContent = card.type;
-      line2.appendChild(type);
-    }
-    if (card.power != null && card.toughness != null) {
-      const pt = document.createElement('span');
-      pt.className = 'badge badge-pt';
-      pt.textContent = `${card.power} / ${card.toughness}`;
-      line2.appendChild(pt);
-    }
-    const details = document.createElement('button');
-    details.type = 'button';
-    details.className = 'btn-details';
-    details.textContent = t('details');
-    // Pass the gallery handler so the detail dialog can enlarge the card.
-    details.addEventListener('click', () => onOpenDetails(card));
-    line2.appendChild(details);
-    row.appendChild(line2);
-
-    // Line 3: description
-    if (card.description) {
-      const desc = document.createElement('pre');
-      desc.className = 'card-description';
-      desc.appendChild(renderDescription(card.description));
-      row.appendChild(desc);
-    }
-
-    // Line 4: publication thumbnails (filtered by the selected Set facet)
     const pubs = visiblePubs(card, editions);
-    if (pubs.length) {
-      const thumbs = document.createElement('div');
-      thumbs.className = 'pub-thumbs';
-      let count = 0;
-      for (const pub of pubs) {
-        if (count >= 8) break;
-        const thumb = pubThumb(pub);
-        if (thumb) {
-          thumb.addEventListener('click', (e) => {
-            e.preventDefault();
-            onOpenGallery(card, pub.image || pub.editionImage);
-          });
-          thumbs.appendChild(thumb);
-          count++;
-        }
-      }
-      row.appendChild(thumbs);
+    const src = pubs.length ? (pubs[0].image || pubs[0].editionImage) : null;
+    if (src) {
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.src = src;
+      img.alt = title;
+      face.appendChild(img);
+    } else {
+      // No image available: show the title so the card stays identifiable.
+      const fallback = document.createElement('span');
+      fallback.className = 'card-face-fallback';
+      fallback.textContent = title;
+      face.appendChild(fallback);
     }
 
-    container.appendChild(row);
+    face.addEventListener('click', () => onOpenDetails(card));
+    container.appendChild(face);
   }
 }
