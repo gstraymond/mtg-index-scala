@@ -351,7 +351,9 @@ button { font: inherit; cursor: pointer; }
   font-weight: 600;
 }
 
-.facet-body { padding: 6px 0; }
+/* Facet rows are stacked; a small vertical gap keeps adjacent selected
+   (golden) values from butting together into one solid block. */
+.facet-body { padding: 6px 0; display: flex; flex-direction: column; gap: 3px; }
 
 .facet-empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
 
