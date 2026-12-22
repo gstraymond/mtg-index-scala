@@ -622,7 +622,7 @@ button { font: inherit; cursor: pointer; }
   background: var(--panel);
   border-radius: var(--radius);
   width: 100%;
-  max-width: 720px;
+  max-width: 820px;
   padding: 16px 18px;
   box-shadow: 0 10px 30px rgba(16, 24, 40, 0.25);
 }
@@ -641,28 +641,6 @@ button { font: inherit; cursor: pointer; }
 
 .detail-french { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
 
-/* Main card image in the detail dialog — click to enlarge via the lightbox */
-.detail-main {
-  display: block;
-  margin: 0 auto 4px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: zoom-in;
-}
-
-/* Proportional radius so the corner scales with the image and clips the white
-   baked into old card scans (e.g. Black Lotus Alpha ≈ 5% of width). A fixed
-   8px would not clip it at this size. */
-.detail-main img {
-  width: 220px;
-  max-width: 100%;
-  height: auto;
-  border: 1px solid var(--border);
-  border-radius: 6%;
-}
-
-.detail-main:hover img { border-color: var(--accent); }
 
 .btn-close {
   padding: 6px 12px;
@@ -673,6 +651,40 @@ button { font: inherit; cursor: pointer; }
 }
 
 .btn-close:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+/* Two-column body: card image on the left, info blocks on the right. */
+.detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* No card image: the info column spans the full width. */
+.detail-body.detail-body-single { grid-template-columns: 1fr; }
+
+.detail-main {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: zoom-in;
+  line-height: 0;
+}
+
+.detail-main img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.detail-info { min-width: 0; }
+
+/* Stack the columns on narrow screens. */
+@media (max-width: 640px) {
+  .detail-body { grid-template-columns: 1fr; }
+}
 
 .detail-facts {
   display: grid;
@@ -739,6 +751,9 @@ button { font: inherit; cursor: pointer; }
 }
 .detail-pub-edition:hover { color: var(--accent); text-decoration: underline; }
 .detail-pub-meta { color: var(--muted); font-size: 13px; }
+
+/* Price on its own line below the meta, emphasised. */
+.detail-pub-price { font-weight: 700; color: var(--accent); font-size: 14px; }
 
 .foil-hint { color: var(--accent); font-size: 12px; margin-top: 8px; }
 

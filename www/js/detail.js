@@ -87,18 +87,27 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
   const meta = document.createElement('span');
   meta.className = 'detail-pub-meta';
   const parts = [];
-  // Release date (short "month year") first, then rarity, collector number, prices.
+  // Release date (short "month year") first, then rarity, collector number.
   const date = shortReleaseDate(pub.editionReleaseDate);
   if (date) parts.push(date);
   if (pub.rarity) parts.push(pub.rarity);
   if (pub.collectorNumber) parts.push(`#${pub.collectorNumber}`);
-  const price = formatPrice(pub.price);
-  if (price) parts.push(price);
-  // Android parity: foil price marked " *".
-  const foil = formatPrice(pub.foilPrice, true);
-  if (foil) parts.push(foil);
   meta.textContent = parts.join(' · ');
   info.appendChild(meta);
+
+  // Price on its own line below the meta, emphasised. Foil price marked " *".
+  const price = formatPrice(pub.price);
+  const foil = formatPrice(pub.foilPrice, true);
+  if (price || foil) {
+    const priceLine = document.createElement('div');
+    priceLine.className = 'detail-pub-price';
+    const bits = [];
+    if (price) bits.push(price);
+    if (foil) bits.push(foil);
+    priceLine.textContent = bits.join(' · ');
+    info.appendChild(priceLine);
+  }
+
   row.appendChild(info);
 
   return row;
@@ -127,8 +136,13 @@ export function openDetails(card, opts = {}) {
   header.appendChild(close);
   panel.appendChild(header);
 
-  // Main card image — click to view it enlarged in the lightbox.
   const pubs = visiblePubs(card, editions);
+
+  // Two-column body: card image on the left, info blocks on the right.
+  const body = document.createElement('div');
+  body.className = 'detail-body';
+
+  // Left column: main card image — click to view it enlarged in the lightbox.
   const mainSrc = pubs.map((p) => p.image || p.editionImage).find(Boolean);
   if (mainSrc && onOpenGallery) {
     const btn = document.createElement('button');
@@ -141,8 +155,15 @@ export function openDetails(card, opts = {}) {
     img.alt = card.title;
     btn.appendChild(img);
     btn.addEventListener('click', () => onOpenGallery(card, mainSrc));
-    panel.appendChild(btn);
+    body.appendChild(btn);
+  } else {
+    // No card image available: let the info column take the full width.
+    body.classList.add('detail-body-single');
   }
+
+  // Right column: all the info blocks.
+  const info = document.createElement('div');
+  info.className = 'detail-info';
 
   // Quick facts
   const facts = document.createElement('div');
@@ -157,30 +178,31 @@ export function openDetails(card, opts = {}) {
   }
 
   if (card.type) facts.appendChild(fact(t('type'), card.type));
+  // Loyalty (planeswalkers) grouped right after the type, in the quick facts.
+  if (card.loyalty) facts.appendChild(fact('Loyalty', card.loyalty));
   if (card.power != null && card.toughness != null) {
     facts.appendChild(fact(t('powerToughness'), `${card.power} / ${card.toughness}`));
   }
-  panel.appendChild(facts);
+  info.appendChild(facts);
 
   // Description
   if (card.description) {
     const desc = document.createElement('pre');
     desc.className = 'card-description';
     desc.appendChild(renderDescription(card.description));
-    panel.appendChild(section('', desc));
+    info.appendChild(section('', desc));
   }
 
   // Attributes
   if (card.formats && card.formats.length) {
-    panel.appendChild(section(t('formats'), textList(card.formats)));
+    info.appendChild(section(t('formats'), textList(card.formats)));
   }
   if (card.land && card.land.length) {
-    panel.appendChild(section(t('editions'), inlineText(card.land)));
+    info.appendChild(section(t('editions'), inlineText(card.land)));
   }
   if (card.special && card.special.length) {
-    panel.appendChild(section('Special', textList(card.special)));
+    info.appendChild(section('Special', textList(card.special)));
   }
-  if (card.loyalty) panel.appendChild(fact('Loyalty', card.loyalty));
 
   // Printings
   if (pubs.length) {
@@ -198,7 +220,7 @@ export function openDetails(card, opts = {}) {
       hint.textContent = t('foilHint');
       wrap.appendChild(hint);
     }
-    panel.appendChild(section(t('editions'), wrap));
+    info.appendChild(section(t('editions'), wrap));
   }
 
   // Other editions: when a Set edition is selected, the Printings section is
@@ -228,7 +250,7 @@ export function openDetails(card, opts = {}) {
         hint.textContent = t('foilHint');
         det.appendChild(hint);
       }
-      panel.appendChild(det);
+      info.appendChild(det);
     }
   }
 
@@ -250,8 +272,11 @@ export function openDetails(card, opts = {}) {
       item.appendChild(p);
       list.appendChild(item);
     }
-    panel.appendChild(section(t('rulings'), list));
+    info.appendChild(section(t('rulings'), list));
   }
+
+  body.appendChild(info);
+  panel.appendChild(body);
 
   openModal(panel);
 }
