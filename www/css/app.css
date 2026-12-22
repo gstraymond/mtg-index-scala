@@ -504,7 +504,12 @@ button { font: inherit; cursor: pointer; }
   outline-offset: 2px;
 }
 
-.card-face img { display: block; width: 100%; height: auto; }
+/* Reserve the card's aspect ratio (672×936) so the grid has a stable height
+   before the lazy images load. Without it the grid collapses on first paint,
+   the #load-more sentinel lands inside the viewport, and the IntersectionObserver
+   never re-fires after the search renders — infinite scroll stalls depending on
+   the viewport height. */
+.card-face img { display: block; width: 100%; height: auto; aspect-ratio: 672 / 936; }
 
 /* Fallback when a card has no image: show its title so it stays identifiable. */
 .card-face-fallback {
