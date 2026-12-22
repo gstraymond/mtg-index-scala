@@ -3,6 +3,13 @@
 // cost, type, P/T, description and prices all live in the details dialog.
 import { t, getLang } from './i18n.js';
 
+// Magnifying-glass icon for the per-card loupe (opens the card fullscreen).
+const ZOOM_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+  '<circle cx="11" cy="11" r="7"></circle>' +
+  '<line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+
 // Android-parity price formatting (PublicationView.formatPrice):
 // 0 -> hidden; below 0.1 -> 2 decimals; otherwise -> 2 significant digits.
 // Foil prices are marked with " *", explained by the foil hint in details.
@@ -51,7 +58,7 @@ export function visiblePubs(card, editions) {
 }
 
 export function renderResults(container, hits, opts) {
-  const { onOpenDetails, append, editions } = opts;
+  const { onOpenDetails, onOpenGallery, append, editions } = opts;
   if (!append) container.textContent = '';
 
   if (!hits.length) {
@@ -68,8 +75,11 @@ export function renderResults(container, hits, opts) {
     const card = hit._source;
     const title = cardTitle(card);
 
-    // One clickable face per card: the first visible edition's image, opening
-    // the details dialog. No text/price in the grid (they live in the dialog).
+    // One card per result: a clickable face (opens the details dialog) plus a
+    // loupe at the bottom-right (opens the card fullscreen in the lightbox).
+    const cell = document.createElement('div');
+    cell.className = 'card-cell';
+
     const face = document.createElement('button');
     face.type = 'button';
     face.className = 'card-face';
@@ -91,8 +101,20 @@ export function renderResults(container, hits, opts) {
       fallback.textContent = title;
       face.appendChild(fallback);
     }
-
     face.addEventListener('click', () => onOpenDetails(card));
-    container.appendChild(face);
+
+    // Loupe (bottom-right): open this card fullscreen, bypassing the details
+    // dialog. Sibling of the face button, so no nested buttons.
+    const zoom = document.createElement('button');
+    zoom.type = 'button';
+    zoom.className = 'card-face-zoom';
+    zoom.title = t('enlarge');
+    zoom.setAttribute('aria-label', t('enlarge'));
+    zoom.innerHTML = ZOOM_ICON;
+    zoom.addEventListener('click', () => onOpenGallery && onOpenGallery(card, src));
+
+    cell.appendChild(face);
+    cell.appendChild(zoom);
+    container.appendChild(cell);
   }
 }
