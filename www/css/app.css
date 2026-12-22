@@ -675,7 +675,9 @@ button { font: inherit; cursor: pointer; }
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 8px;
+  /* Proportional radius: clips the white corners baked into old scans
+     (e.g. Lightning Bolt, Black Lotus Alpha ≈ 5% of width) at any size. */
+  border-radius: 6%;
   border: 1px solid var(--border);
 }
 
