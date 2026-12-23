@@ -245,6 +245,10 @@ button { font: inherit; cursor: pointer; }
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
+  /* Fixed height so the bar doesn't change size between the count-only state
+     (start screen, ~32px natural) and the chips state (~42px natural): the
+     results below no longer jump when filters appear or disappear. */
+  min-height: 42px;
   /* Sticky just below the header so the active-filter chips and the Clear
      button stay visible while the results scroll. It lives in the results
      column, so it never overlaps the facet sidebar. The opaque background
