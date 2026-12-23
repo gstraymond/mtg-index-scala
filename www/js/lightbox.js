@@ -1,5 +1,4 @@
 // Image lightbox / gallery for a card's printings.
-import { visiblePubs } from './results.js';
 
 let overlay = null;
 let images = [];
@@ -48,10 +47,12 @@ function onKey(e) {
   else if (e.key === 'ArrowRight') move(1);
 }
 
-export function openGallery(card, focusSrc = null, editions = null) {
+export function openGallery(card, focusSrc = null) {
   closeLightbox();
-  // Only the selected Set edition(s)' printings when a Set facet is active.
-  const pubs = visiblePubs(card, editions);
+  // Every printing of the card, so a click on any thumbnail — the main image,
+  // a printing, or an "other edition" — opens on that image, and prev/next
+  // spans all editions.
+  const pubs = card.publications || [];
   const seen = new Set();
   images = [];
   for (const pub of pubs) {

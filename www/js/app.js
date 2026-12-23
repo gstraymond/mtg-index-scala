@@ -271,7 +271,7 @@ function selectedEditions() {
 }
 
 function handleOpenGallery(card, focusSrc) {
-  openGallery(card, focusSrc, selectedEditions());
+  openGallery(card, focusSrc);
 }
 
 function handleOpenDetails(card) {
