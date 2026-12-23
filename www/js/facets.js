@@ -103,6 +103,8 @@ export function renderFacets(container, opts) {
     const key = aggKey(facet.field);
     const agg = aggregations[key];
     const buckets = agg ? agg.buckets : [];
+    // Groups with no values are hidden entirely — nothing to filter by.
+    if (!buckets.length) continue;
     const selected = filters.get(facet.field) || new Set();
     const isOpen = openState.has(facet.field) ? openState.get(facet.field) : DEFAULT_OPEN.has(facet.field);
 
@@ -136,13 +138,6 @@ export function renderFacets(container, opts) {
     const body = document.createElement('div');
     body.className = 'facet-body';
     body.hidden = !isOpen;
-
-    if (!buckets.length) {
-      const empty = document.createElement('div');
-      empty.className = 'facet-empty';
-      empty.textContent = '—';
-      body.appendChild(empty);
-    }
 
     for (const bucket of buckets) {
       const value = String(bucket.key);

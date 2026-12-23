@@ -434,8 +434,6 @@ button { font: inherit; cursor: pointer; }
    (golden) values from butting together into one solid block. */
 .facet-body { padding: 6px 0; display: flex; flex-direction: column; gap: 3px; }
 
-.facet-empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
-
 .facet-value {
   display: flex;
   justify-content: space-between;
