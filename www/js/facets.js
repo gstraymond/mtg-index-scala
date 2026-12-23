@@ -1,6 +1,6 @@
 // Facet sidebar: renders filter groups with dynamic counts and handles selection.
 // Groups are collapsed by default; open/closed state is remembered across re-renders.
-import { t, facetLabel } from './i18n.js';
+import { t, facetLabel, formatCount } from './i18n.js';
 import { aggKey } from './es.js';
 
 const openState = new Map(); // field -> boolean
@@ -149,7 +149,7 @@ export function renderFacets(container, opts) {
       name.textContent = value;
       const count = document.createElement('span');
       count.className = 'facet-value-count';
-      count.textContent = String(bucket.doc_count);
+      count.textContent = formatCount(bucket.doc_count);
       item.appendChild(name);
       item.appendChild(count);
       item.addEventListener('click', () => onToggle(facet.field, value));

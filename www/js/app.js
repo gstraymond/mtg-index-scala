@@ -1,6 +1,6 @@
 // App orchestrator: owns state, wires the UI, runs searches.
 import { FACETS, PAGE_SIZE, FACET_SIZE } from './config.js';
-import { setLang, getLang, t } from './i18n.js';
+import { setLang, getLang, t, formatCount } from './i18n.js';
 import { searchCards, startSearch } from './es.js';
 import { renderFacets, collapseFacets } from './facets.js';
 import { renderResults } from './results.js';
@@ -420,11 +420,6 @@ function releaseDate(ts) {
     month: 'long',
     year: 'numeric',
   });
-}
-
-// Result totals formatted in the selected language (FR "36 386", EN "36,386").
-function formatCount(n) {
-  return new Intl.NumberFormat(getLang()).format(n);
 }
 
 // Default-screen banner (Android parity, search_last_extension + snackbar_show,

@@ -4,7 +4,7 @@ const STRINGS = {
   en: {
     siteTitle: 'MTG Search',
     tagline: 'Search every <em>Magic: The Gathering</em> card',
-    searchPlaceholder: 'Search cards… (e.g. "elf enchantment", lo*us, "add three mana")',
+    searchPlaceholder: 'Search cards… (e.g. "dark ritual", Murders at Karlov Manor)',
     search: 'Search',
     clear: 'Clear',
     language: 'Français',
@@ -12,7 +12,7 @@ const STRINGS = {
     results: 'cards',
     result: 'card',
     noResults: 'No cards found.',
-    latestCards: 'cards',
+    latestCards: 'cards in total',
     latestNewest: 'is the newest set',
     newestSet: 'Newest set',
     browse: 'Browse',
@@ -48,7 +48,7 @@ const STRINGS = {
   fr: {
     siteTitle: 'MTG Search',
     tagline: 'Recherchez toutes les cartes <em>Magic: The Gathering</em>',
-    searchPlaceholder: 'Rechercher des cartes… (ex. « elf enchantment », lo*us, « add three mana »)',
+    searchPlaceholder: 'Rechercher des cartes… (ex. « dark ritual », Murders at Karlov Manor)',
     search: 'Rechercher',
     clear: 'Effacer',
     language: 'English',
@@ -108,4 +108,10 @@ export function t(key) {
 
 export function facetLabel(facet) {
   return currentLang === 'fr' ? facet.fr : facet.en;
+}
+
+// Result totals formatted in the selected language (FR "36 386", EN "36,386").
+// Lives here (not app.js) so facets.js can reuse it without a circular import.
+export function formatCount(n) {
+  return new Intl.NumberFormat(currentLang).format(n);
 }
