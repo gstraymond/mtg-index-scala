@@ -320,7 +320,10 @@ button { font: inherit; cursor: pointer; }
   color: var(--muted);
 }
 
+/* The facet-filter input is hidden for now — the filtering feature stays in
+   code, the field is simply not shown. */
 .facet-filter {
+  display: none;
   flex: 1;
   min-width: 0;
   padding: 6px 8px;
