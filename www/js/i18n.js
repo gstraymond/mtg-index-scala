@@ -4,7 +4,7 @@ const STRINGS = {
   en: {
     siteTitle: 'MTG Search',
     tagline: 'Search every <em>Magic: The Gathering</em> card',
-    searchPlaceholder: 'Search cards… (e.g. "dark ritual", Murders at Karlov Manor)',
+    searchPlaceholder: 'Search cards… (e.g. "dark ritual", Ice Age)',
     search: 'Search',
     clear: 'Clear',
     language: 'Français',
@@ -48,7 +48,7 @@ const STRINGS = {
   fr: {
     siteTitle: 'MTG Search',
     tagline: 'Recherchez toutes les cartes <em>Magic: The Gathering</em>',
-    searchPlaceholder: 'Rechercher des cartes… (ex. « dark ritual », Murders at Karlov Manor)',
+    searchPlaceholder: 'Rechercher des cartes… (ex. « dark ritual », Ice Age)',
     search: 'Rechercher',
     clear: 'Effacer',
     language: 'English',
