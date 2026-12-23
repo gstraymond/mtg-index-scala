@@ -291,17 +291,17 @@ button { font: inherit; cursor: pointer; }
 .status:not(:empty) { min-height: 22px; }
 .status.error { color: var(--danger); }
 
-/* Indeterminate progress bar: a thin accent line sliding under the sticky
-   header while fetching (search and load-more). Fixed position, so showing
-   or hiding it never shifts the layout — the results no longer jump when a
-   "Loading…" text appears and disappears. */
+/* Indeterminate progress bar: a thin accent line sliding along the sticky
+   header's bottom edge while fetching (search and load-more). Absolutely
+   positioned inside the header, so it tracks the header's real height on any
+   viewport (no reliance on the hardcoded --header-h) and never shifts the
+   layout — the results no longer jump when loading starts and ends. */
 .progress {
-  position: fixed;
-  top: var(--header-h);
+  position: absolute;
+  bottom: 0;
   left: 0;
   right: 0;
   height: 3px;
-  z-index: 41; /* above the sticky filter bar (40), below the header (50) */
   pointer-events: none;
   overflow: hidden;
 }
