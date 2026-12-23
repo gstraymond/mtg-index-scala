@@ -39,6 +39,16 @@ function recheckSentinel() {
   scrollObserver.observe(els.loadMore);
 }
 
+// Thin indeterminate progress bar under the header. Fixed-position, so
+// toggling it never shifts the layout (no viewport jump while loading).
+function showProgress() {
+  els.progress.hidden = false;
+}
+
+function hideProgress() {
+  els.progress.hidden = true;
+}
+
 // Defaults that decide what belongs in the URL: lang from the browser, theme
 // from the OS. lang/theme are only written to the URL when they differ.
 const DEFAULT_LANG = (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
@@ -74,6 +84,7 @@ function init() {
   els.status = $('status');
   els.disclaimer = $('disclaimer');
   els.loadMore = $('load-more');
+  els.progress = $('progress');
 
   // Theme: a URL param wins; otherwise the saved choice / OS (head script).
   if (parsed.theme) {
@@ -329,8 +340,10 @@ function clearFilters() {
 // Reset: fetch the first batch from scratch.
 async function search() {
   gen++;
-  els.status.textContent = t('loading');
+  const myGen = gen;
+  els.status.textContent = '';
   els.status.className = 'status';
+  showProgress();
   try {
     if (isStartSearch()) {
       // Default screen (no text, no filters): Android parity — no cards, just a
@@ -339,7 +352,6 @@ async function search() {
       lastData = data;
       state.cards = [];
       state.total = data.hits.total.value;
-      els.status.textContent = '';
       els.loadMore.textContent = '';
       renderFacets(els.facets, {
         aggregations: data.aggregations || {},
@@ -363,13 +375,14 @@ async function search() {
     lastData = data;
     state.cards = data.hits.hits;
     state.total = data.hits.total.value;
-    els.status.textContent = '';
     renderFacetsAndResults();
     renderFilterBar();
     recheckSentinel(); // sentinel may already sit inside the viewport on tall screens
   } catch (e) {
     els.status.textContent = `${t('error')} (${e.message})`;
     els.status.className = 'status error';
+  } finally {
+    if (myGen === gen) hideProgress(); // a newer search owns the bar now
   }
 }
 
@@ -463,7 +476,7 @@ async function loadMore() {
   if (state.loading || state.cards.length >= state.total) return;
   const myGen = gen;
   state.loading = true;
-  els.loadMore.textContent = t('loading');
+  showProgress();
   try {
     const data = await searchCards({
       text: state.text,
@@ -486,8 +499,12 @@ async function loadMore() {
     if (myGen === gen) els.loadMore.textContent = `${t('error')} (${e.message})`;
   } finally {
     state.loading = false;
-    if (myGen !== gen || els.loadMore.textContent === t('loading')) els.loadMore.textContent = '';
-    if (myGen === gen) recheckSentinel(); // sentinel may still be in view after appending
+    if (myGen !== gen) {
+      els.loadMore.textContent = ''; // superseded by a new search
+    } else {
+      hideProgress();
+      recheckSentinel(); // sentinel may still be in view after appending
+    }
   }
 }
 

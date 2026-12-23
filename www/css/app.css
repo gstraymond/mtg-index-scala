@@ -291,6 +291,40 @@ button { font: inherit; cursor: pointer; }
 .status:not(:empty) { min-height: 22px; }
 .status.error { color: var(--danger); }
 
+/* Indeterminate progress bar: a thin accent line sliding under the sticky
+   header while fetching (search and load-more). Fixed position, so showing
+   or hiding it never shifts the layout — the results no longer jump when a
+   "Loading…" text appears and disappears. */
+.progress {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 41; /* above the sticky filter bar (40), below the header (50) */
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.progress[hidden] { display: none; }
+
+.progress-bar {
+  display: block;
+  height: 100%;
+  width: 30%;
+  background: var(--accent);
+  animation: progress-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes progress-slide {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(440%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar { animation: none; width: 100%; }
+}
+
 /* ---------- Facets sidebar ---------- */
 
 .facets {
