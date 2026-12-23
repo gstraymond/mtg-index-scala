@@ -7,6 +7,12 @@ const openState = new Map(); // field -> boolean
 // Facets expanded on first render despite the collapsed default.
 const DEFAULT_OPEN = new Set(['colors.exact']);
 
+// Fold every facet group closed, overriding the default-open ones. Used when
+// the filters are cleared so the panel returns to a tidy, collapsed state.
+export function collapseFacets(facetDefs) {
+  for (const f of facetDefs) openState.set(f.field, false);
+}
+
 export function renderFacets(container, opts) {
   const { aggregations, filters, facetDefs, sizes, onToggle, onMore } = opts;
   container.textContent = '';

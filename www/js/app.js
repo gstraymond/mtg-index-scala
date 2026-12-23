@@ -2,7 +2,7 @@
 import { FACETS, PAGE_SIZE, FACET_SIZE } from './config.js';
 import { setLang, getLang, t } from './i18n.js';
 import { searchCards, startSearch } from './es.js';
-import { renderFacets } from './facets.js';
+import { renderFacets, collapseFacets } from './facets.js';
 import { renderResults } from './results.js';
 import { setSymbolImg } from './setIcon.js';
 import { openDetails } from './detail.js';
@@ -224,6 +224,10 @@ function applyUrlState(historyState) {
 function commitText(value) {
   // Drop focus so the mobile virtual keyboard closes on submit.
   els.input.blur();
+  // A plain text search starts fresh: the facet filters are dropped and the
+  // groups folded closed, so the text is searched on its own.
+  state.filters.clear();
+  collapseFacets(FACETS);
   state.text = value;
   pushUrl();
   search();
@@ -316,6 +320,8 @@ function expandFacet(field) {
 
 function clearFilters() {
   state.filters.clear();
+  // Clearing the filters also folds the groups back closed.
+  collapseFacets(FACETS);
   pushUrl();
   search();
 }
