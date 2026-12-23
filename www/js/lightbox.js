@@ -47,15 +47,21 @@ function onKey(e) {
   else if (e.key === 'ArrowRight') move(1);
 }
 
-export function openGallery(card, focusSrc = null) {
+export function openGallery(card, focusSrc = null, editions = null) {
   closeLightbox();
-  // Every printing of the card, so a click on any thumbnail — the main image,
-  // a printing, or an "other edition" — opens on that image, and prev/next
-  // spans all editions.
+  // Every printing of the card, ordered like the details dialog: the selected
+  // edition(s)' printings first, then the remaining editions. So a click on any
+  // thumbnail — the main image, a printing, or an "other edition" — opens on
+  // that image near the front, and prev/next spans all editions.
   const pubs = card.publications || [];
+  const hasEditions = editions && editions.size > 0;
+  const ordered = hasEditions
+    ? pubs.filter((p) => editions.has(p.edition))
+        .concat(pubs.filter((p) => !editions.has(p.edition)))
+    : pubs;
   const seen = new Set();
   images = [];
-  for (const pub of pubs) {
+  for (const pub of ordered) {
     const src = pub.image || pub.editionImage;
     if (src && !seen.has(src)) {
       seen.add(src);
