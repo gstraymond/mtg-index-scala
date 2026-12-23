@@ -304,15 +304,52 @@ button { font: inherit; cursor: pointer; }
   overflow-y: auto;
 }
 
-.facets-heading {
+/* Heading row: label left, facet-filter input right. */
+.facets-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 10px;
+}
+
+.facets-heading {
+  margin: 0;
   font-size: 15px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
   color: var(--muted);
 }
 
+.facet-filter {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.facet-filter:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.facet-filter-empty {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px 2px;
+}
+
+.facet-filter-empty[hidden] { display: none; }
+
 .facet-group { margin-bottom: 12px; }
+
+/* Filtering hides whole groups and individual values; author display rules
+   would otherwise override the UA [hidden] style. */
+.facet-group[hidden] { display: none; }
+.facet-value[hidden] { display: none; }
 
 .facet-header {
   display: flex;
