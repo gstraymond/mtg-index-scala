@@ -17,7 +17,7 @@ class RulesParserSpec extends Specification {
       val lines = Source.fromResource("rules.txt")(using "CP1252").getLines().toSeq
       val rules = RulesParser.parse("file", lines)
       rules.rules.length === 3888
-      rules.rules.take(10).mkString("\n") === ""
+      rules.rules.head.text === "Magic: The Gathering Comprehensive Rules"
     }
   }
 }

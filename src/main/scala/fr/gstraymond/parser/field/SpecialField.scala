@@ -108,8 +108,8 @@ trait SpecialField {
   )
 
   private def isLord(card: SpecialCard) =
-    card.`type`.contains("Creature ? ") `&&` {
-      val subTypes = card.`type`.toLowerCase.split(" ? ")(1).split(" ");
+    card.`type`.contains("Creature — ") `&&` {
+      val subTypes = card.`type`.toLowerCase.split(" — ")(1).split(" ");
       card.description.map(_.toLowerCase).exists { line =>
         subTypes.exists(line.contains) &&
         lordNonKeywords.forall(!line.contains(_)) &&
