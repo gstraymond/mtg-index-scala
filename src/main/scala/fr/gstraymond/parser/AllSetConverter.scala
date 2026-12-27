@@ -129,10 +129,10 @@ object AllSetConverter
       val groupedCardsSorted = groupedCards.toSeq.sortBy { case (_, edition) =>
         dateParser.parse(edition.releaseDate.getOrElse("1970-01-01"))
       }
-      val cards      = groupedCardsSorted.map(_._1)
-      val editions   = groupedCardsSorted.map(_._2)
-      val firstCard  = cards.head
-      val cardPrices = cards.map(_.uuid).flatMap(prices.get)
+      val cards       = groupedCardsSorted.map(_._1)
+      val editions    = groupedCardsSorted.map(_._2)
+      val firstCard   = cards.head
+      val cardPrices  = cards.map(_.uuid).flatMap(prices.get)
       val castingCost = firstCard.manaCost.map {
         _.replace("}{", " ")
           .replace("{", "")
@@ -167,9 +167,9 @@ object AllSetConverter
         minPaperPriceRange = _minPaperPriceRange(cardPrices),
         minMtgoPriceRange = _minMtgoPriceRange(cardPrices),
         publications = groupedCardsSorted.map { case (card, edition) =>
-          val rarity      = card.rarity.replace("timeshifted ", "")
-          val rarityCode  = rarity.head.toString.toUpperCase
-          val editionCode = edition.code.toUpperCase
+          val rarity         = card.rarity.replace("timeshifted ", "")
+          val rarityCode     = rarity.head.toString.toUpperCase
+          val editionCode    = edition.code.toUpperCase
           val stdEditionCode = Some(gathererMap.getOrElse(editionCode, editionCode)).filter { code =>
             code.length < 4 && !editionsCodeWithoutImage(code)
           }

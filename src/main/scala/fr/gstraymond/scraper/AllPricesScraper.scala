@@ -54,7 +54,7 @@ object AllPricesScraper extends MtgJsonScraper, Log {
           val uuid     = elements(1)
           val isPaper  = elements(2) == "paper"
           val isNormal = elements(5) == "normal"
-          val cp = {
+          val cp       = {
             val price =
               if isNormal then Price(Some(priceAsDouble), None)
               else Price(None, Some(priceAsDouble))

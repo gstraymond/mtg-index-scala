@@ -90,8 +90,8 @@ object Sttp {
 
   private val requestWithUserAgent =
     basicRequest
-    .httpVersion(HttpVersion.HTTP_1_1)
-    .header(UserAgent, "'MtgSearch/1.0 (https://mtg-search.com; magic.card.search@gmail.com)'")
+      .httpVersion(HttpVersion.HTTP_1_1)
+      .header(UserAgent, "'MtgSearch/1.0 (https://mtg-search.com; magic.card.search@gmail.com)'")
 
   def delete(path: String): Future[String] =
     send(quickRequest.delete(uri"""$path"""))

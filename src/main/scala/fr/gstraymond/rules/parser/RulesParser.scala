@@ -21,7 +21,7 @@ object RulesParser extends Log {
         case "Glossary" => "10. Glossary"
         case "Credits"  => "11. Credits"
         case l          => l
-    }
+      }
     val titleIndex        = 0
     val introductionIndex = nonEmptyLines.indexOf("Introduction")
     val contentsIndex     = nonEmptyLines.indexOf("Contents")
@@ -38,7 +38,7 @@ object RulesParser extends Log {
           case id if id.contains(".")                          => 3
           case id if id.length == 3                            => 2
           case _                                               => 1
-      }
+        }
         .getOrElse {
           position match {
             case `titleIndex`        => 1
@@ -46,12 +46,12 @@ object RulesParser extends Log {
             case `contentsIndex`     => 1
             case _                   => 4
           }
-      }
+        }
 
     val rules = nonEmptyLines.zipWithIndex.map {
       case (line, index) if line.head.isDigit && !glossaryRange.contains(index) =>
         val split = line.split(" ", 2)
-        val id = split.head match {
+        val id    = split.head match {
           case i if i.last == '.' => i.dropRight(1)
           case i                  => i
         }
@@ -63,13 +63,12 @@ object RulesParser extends Log {
         if glossaryRange.contains(index) then {
           val level = if emptyMap(index) then 2 else 4
           Rule(id = None, text = line, links = Nil, level)
-        }
-        else Rule(id = None, text = line, links = Nil, parseLevel(None, index))
+        } else Rule(id = None, text = line, links = Nil, parseLevel(None, index))
     }
 
     val ids = rules.flatMap(_.id).filter(_.length > 2).sortBy(-_.length).map(_.r)
 
-    val range = introductionIndex to creditsIndex
+    val range  = introductionIndex to creditsIndex
     val rules1 = rules.zipWithIndex.map { case (rule, i) =>
       if range.contains(i) && rule.text.exists(_.isDigit) then
         ids.filter(r => rule.text.contains(r.pattern.toString)).foldLeft(rule) { (acc, id) =>

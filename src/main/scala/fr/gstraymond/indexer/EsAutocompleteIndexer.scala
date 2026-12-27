@@ -23,7 +23,7 @@ object EsAutocompleteIndexer extends EsIndexer[MTGCard] {
     group
       .flatMap { card =>
         val indexJson = Index(IndexId(getId(card)))
-        val cardJson = Autocomplete(
+        val cardJson  = Autocomplete(
           Suggest(card.title),
           colors = Some(card.colors),
           `type` = Some(card.`type`),
@@ -53,7 +53,7 @@ object EsAutocompleteIndexer extends EsIndexer[MTGCard] {
             .replace("'s", "")
             .replace("'", "")
             .replace(";", "")
-      }
+        }
         .filter(_.length > 3)
         .groupBy(a => a)
         .view
@@ -84,7 +84,7 @@ object EsAutocompleteIndexer extends EsIndexer[MTGCard] {
       .map {
         case (edition, Some(stdCode)) => Autocomplete(Suggest(edition, Some(2)), stdEditionCode = Some(stdCode))
         case (edition, _)             => Autocomplete(Suggest(edition, Some(2)))
-    }
+      }
 
   private def extractSpecials(cards: Seq[MTGCard]): Seq[Autocomplete] =
     cards.flatMap(_.special).groupBy(_.toLowerCase).view.mapValues(_.size).toSeq.map { case (input, weight) =>

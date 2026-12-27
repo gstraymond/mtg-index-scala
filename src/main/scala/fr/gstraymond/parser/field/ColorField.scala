@@ -48,7 +48,7 @@ trait ColorField {
           .map {
             case Seq(c1, c2) => s"${c1.lbl} OR ${c2.lbl}"
             case any         => throw new RuntimeException(s"should not happen: $any has not length of 2")
-        }
+          }
       case _ => Nil
     }
 
@@ -69,7 +69,7 @@ trait ColorField {
           .map {
             case Seq(c1, c2, c3) => s"${c1.lbl} OR ${c2.lbl} OR ${c3.lbl}"
             case any             => throw new RuntimeException(s"should not happen: $any has not length of 3")
-        }
+          }
       case _ => Nil
     }
 
@@ -91,7 +91,7 @@ trait ColorField {
           .map {
             case Seq(c1, c2, c3, c4) => s"${c1.lbl} OR ${c2.lbl} OR ${c3.lbl} OR ${c4.lbl}"
             case any                 => throw new RuntimeException(s"should not happen: $any has not length of 3")
-        }
+          }
       case _ => Nil
     }
 
@@ -101,12 +101,12 @@ trait ColorField {
       hints: Seq[String]
   ) = {
     val uncoloredHint = hints.contains("Devoid (This card has no color.)")
-    val cc = maybeCastingCost.getOrElse("") ++ additionalColors
+    val cc            = maybeCastingCost.getOrElse("") ++ additionalColors
       .map {
         _.flatMap { color =>
           ALL_COLORS_SYMBOLS.find(_.lbl == color).map(_.symbol)
         }.mkString(" ", " ", "")
-    }
+      }
       .getOrElse("")
 
     cc -> uncoloredHint

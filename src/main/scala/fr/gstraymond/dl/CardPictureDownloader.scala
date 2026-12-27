@@ -22,37 +22,38 @@ object CardPictureDownloader extends ScryfallScraper with Log {
 
   def download(card: MTGCard): Future[Unit] = {
     card.publications.foldLeft(Future.unit) { case (acc, publication) =>
-      val res: () => Future[Unit] = { case _ => publication.scryfallId
-        .map { scryfallId =>
-          val multiverseId = publication.multiverseId.getOrElse(scryfallId)
-          val file =
-            new File(s"${URIs.pictureLocation}/pics/${publication.editionCode}/$multiverseId-${formatTitle(card)}")
+      val res: () => Future[Unit] = { case _ =>
+        publication.scryfallId
+          .map { scryfallId =>
+            val multiverseId = publication.multiverseId.getOrElse(scryfallId)
+            val file         =
+              new File(s"${URIs.pictureLocation}/pics/${publication.editionCode}/$multiverseId-${formatTitle(card)}")
 
-          if !file.getParentFile.exists() then {
-            val _ = file.getParentFile.mkdirs()
-          }
-
-          if !file.exists() then {
-            val side = card.side match {
-              case Some("b") if card.layout == "transform" => "back" 
-              case _ => "front"
+            if !file.getParentFile.exists() then {
+              val _ = file.getParentFile.mkdirs()
             }
-            log.warn(s"picture not found: [${file.getAbsoluteFile}] ${card.title} - ${publication.edition}")
-            val path = s"/large/$side/${scryfallId(0)}/${scryfallId(1)}/$scryfallId.jpg"
-            Future(Thread.sleep(100)).flatMap { _ =>
-              get(path).map {
-                case Array() =>
-                case bytes =>
-                  val fos = new FileOutputStream(file)
-                  fos.write(bytes)
-                  fos.close()
+
+            if !file.exists() then {
+              val side = card.side match {
+                case Some("b") if card.layout == "transform" => "back"
+                case _                                       => "front"
               }
-            }
-          } else Future.unit
-        }
-        .getOrElse {
-          Future.unit
-        }
+              log.warn(s"picture not found: [${file.getAbsoluteFile}] ${card.title} - ${publication.edition}")
+              val path = s"/large/$side/${scryfallId(0)}/${scryfallId(1)}/$scryfallId.jpg"
+              Future(Thread.sleep(100)).flatMap { _ =>
+                get(path).map {
+                  case Array() =>
+                  case bytes   =>
+                    val fos = new FileOutputStream(file)
+                    fos.write(bytes)
+                    fos.close()
+                }
+              }
+            } else Future.unit
+          }
+          .getOrElse {
+            Future.unit
+          }
       }
 
       acc.flatMap(_ => res())

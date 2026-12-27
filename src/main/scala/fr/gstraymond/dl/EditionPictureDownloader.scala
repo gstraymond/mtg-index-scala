@@ -35,7 +35,7 @@ object EditionPictureDownloader extends GathererScraper {
               Future(Thread.sleep(100)).flatMap { _ =>
                 getBytes(edition, rarity).map {
                   case Array() => ()
-                  case bytes =>
+                  case bytes   =>
                     log.info(s"picture DLed: $edition-$rarity")
                     if !file.getParentFile.exists() then {
                       val _ = file.getParentFile.mkdirs()

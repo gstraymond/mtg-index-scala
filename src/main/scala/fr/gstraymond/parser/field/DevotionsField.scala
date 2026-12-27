@@ -19,7 +19,7 @@ trait DevotionsField {
               .collect {
                 case symbol if symbol.contains(color.symbol) && symbol.contains("/") => symbol.head.toString.toInt
                 case symbol if symbol.contains(color.symbol)                         => 1
-            }
+              }
               .sum
           }
           .distinct

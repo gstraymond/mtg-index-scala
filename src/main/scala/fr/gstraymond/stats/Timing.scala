@@ -20,7 +20,7 @@ class Timing[A <: Matchable] {
   def apply(name: String, computation: => A): Timing[A] = {
     val start = new Date().getTime
     result = Some(computation)
-    val end = new Date().getTime
+    val end            = new Date().getTime
     val resultAsString = get match {
       case seq: Seq[_] => s"${seq.size} elements"
       case _           => s"${get.getClass} result"

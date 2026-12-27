@@ -45,7 +45,7 @@ trait EsIndexer[A] extends Log {
       .foldLeft(Future.successful(0)) { case (acc, (group, i)) =>
         for
           count <- acc
-          _ <- Sttp
+          _     <- Sttp
             .postJson(bulkPath, buildBody(group))
             .map { _ =>
               log.info(s"processed: ${i + 1}/$groupedSize bulks - ${count + group.size}/$cardSize cards")
@@ -58,7 +58,11 @@ trait EsIndexer[A] extends Log {
   def buildBody(group: Seq[A]): String
 
   protected def getId(card: MTGCard): String = {
-    val id = card.publications.flatMap(_.multiverseId).headOption.orElse(card.publications.flatMap(_.scryfallId).headOption).getOrElse(-1L)
+    val id = card.publications
+      .flatMap(_.multiverseId)
+      .headOption
+      .orElse(card.publications.flatMap(_.scryfallId).headOption)
+      .getOrElse(-1L)
     norm(s"$id-${card.title}")
   }
 
