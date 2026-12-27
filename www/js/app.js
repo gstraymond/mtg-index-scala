@@ -299,6 +299,7 @@ function handleOpenDetails(card) {
     onOpenGallery: handleOpenGallery,
     onSearchEdition: handleSearchEdition,
     editions: selectedEditions(),
+    artists: selectedArtists(),
   });
 }
 
@@ -494,6 +495,7 @@ async function loadMore() {
       onOpenDetails: handleOpenDetails,
       append: true,
       editions: selectedEditions(),
+      artists: selectedArtists(),
     });
   } catch (e) {
     if (myGen === gen) els.loadMore.textContent = `${t('error')} (${e.message})`;
@@ -527,6 +529,7 @@ function renderFacetsAndResults() {
       onOpenGallery: handleOpenGallery,
       onOpenDetails: handleOpenDetails,
       editions: selectedEditions(),
+      artists: selectedArtists(),
     });
   }
 }

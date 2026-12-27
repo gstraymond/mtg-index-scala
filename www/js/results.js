@@ -57,8 +57,21 @@ export function visiblePubs(card, editions) {
   return pubs.filter((p) => editions.has(p.edition));
 }
 
+// The publication whose illustration is shown as the card face / main image.
+// When an Artist facet value is selected, that artist's printing is preferred
+// (so the displayed illustration reflects the chosen artist, like the chosen
+// edition); otherwise the first visible publication.
+export function facePub(card, editions, artists) {
+  const pubs = visiblePubs(card, editions);
+  if (artists && artists.size > 0) {
+    const match = pubs.find((p) => artists.has(p.artist));
+    if (match) return match;
+  }
+  return pubs.length ? pubs[0] : null;
+}
+
 export function renderResults(container, hits, opts) {
-  const { onOpenDetails, onOpenGallery, append, editions } = opts;
+  const { onOpenDetails, onOpenGallery, append, editions, artists } = opts;
   if (!append) container.textContent = '';
 
   if (!hits.length) {
@@ -86,8 +99,8 @@ export function renderResults(container, hits, opts) {
     face.title = title;
     face.setAttribute('aria-label', title);
 
-    const pubs = visiblePubs(card, editions);
-    const src = pubs.length ? (pubs[0].image || pubs[0].editionImage) : null;
+    const pub = facePub(card, editions, artists);
+    const src = pub ? (pub.image || pub.editionImage) : null;
     if (src) {
       const img = document.createElement('img');
       img.loading = 'lazy';
