@@ -815,9 +815,11 @@ button { font: inherit; cursor: pointer; }
 
 .detail-pub-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
-/* Name line inside a printing row: set symbol + clickable edition name. */
+/* Name line inside a printing row: set symbol + clickable edition name + collector number. */
 .detail-pub-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .detail-pub-title .set-icon { height: 20px; }
+/* Collector number (#XXX) next to the edition name, secondary styling. */
+.detail-pub-num { color: var(--muted); font-size: 13px; white-space: nowrap; }
 
 /* Edition name rendered as a link-like button (searches the edition). */
 .detail-pub-edition {

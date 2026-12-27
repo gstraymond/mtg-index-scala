@@ -2,7 +2,7 @@
 import { t, getLang } from './i18n.js';
 import { openModal, closeModal } from './modal.js';
 import { renderCost, renderDescription } from './mana.js';
-import { formatPrice, cardTitle, visiblePubs } from './results.js';
+import { formatPrice, cardTitle, visiblePubs, facePub } from './results.js';
 import { setSymbolImg } from './setIcon.js';
 
 function section(label, node) {
@@ -83,15 +83,21 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
     if (onSearchEdition) onSearchEdition(pub.edition);
   });
   titleRow.appendChild(name);
+  // Collector number shown next to the edition name (moved up from the meta line).
+  if (pub.collectorNumber) {
+    const num = document.createElement('span');
+    num.className = 'detail-pub-num';
+    num.textContent = `#${pub.collectorNumber}`;
+    titleRow.appendChild(num);
+  }
   info.appendChild(titleRow);
   const meta = document.createElement('span');
   meta.className = 'detail-pub-meta';
   const parts = [];
-  // Release date (short "month year") first, then rarity, collector number.
+  // Release date (short "month year") first, then rarity, artist.
   const date = shortReleaseDate(pub.editionReleaseDate);
   if (date) parts.push(date);
   if (pub.rarity) parts.push(pub.rarity);
-  if (pub.collectorNumber) parts.push(`#${pub.collectorNumber}`);
   if (pub.artist) parts.push(pub.artist);
   meta.textContent = parts.join(' · ');
   info.appendChild(meta);
@@ -115,7 +121,7 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
 }
 
 export function openDetails(card, opts = {}) {
-  const { onOpenGallery, onSearchEdition, editions } = opts;
+  const { onOpenGallery, onSearchEdition, editions, artists } = opts;
 
   const panel = document.createElement('div');
   panel.className = 'detail';
@@ -143,8 +149,10 @@ export function openDetails(card, opts = {}) {
   const body = document.createElement('div');
   body.className = 'detail-body';
 
-  // Left column: main card image — click to view it enlarged in the lightbox.
-  const mainSrc = pubs.map((p) => p.image || p.editionImage).find(Boolean);
+  // Left column: main card image — the selected artist's printing when an
+  // Artist facet is active, else the first visible one. Click to enlarge.
+  const face = facePub(card, editions, artists);
+  const mainSrc = face ? (face.image || face.editionImage) : null;
   if (mainSrc && onOpenGallery) {
     const btn = document.createElement('button');
     btn.type = 'button';
