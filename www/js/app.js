@@ -285,8 +285,13 @@ function selectedEditions() {
   return state.filters.get('editions.exact') || null;
 }
 
+// Currently selected artists (Artist facet values), shared by the gallery.
+function selectedArtists() {
+  return state.filters.get('artists.exact') || null;
+}
+
 function handleOpenGallery(card, focusSrc) {
-  openGallery(card, focusSrc, selectedEditions());
+  openGallery(card, focusSrc, selectedEditions(), selectedArtists());
 }
 
 function handleOpenDetails(card) {

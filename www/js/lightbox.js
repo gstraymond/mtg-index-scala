@@ -47,13 +47,15 @@ function onKey(e) {
   else if (e.key === 'ArrowRight') move(1);
 }
 
-export function openGallery(card, focusSrc = null, editions = null) {
+export function openGallery(card, focusSrc = null, editions = null, artists = null) {
   closeLightbox();
   // Every printing of the card, ordered like the details dialog: the selected
   // edition(s)' printings first, then the remaining editions. So a click on any
   // thumbnail — the main image, a printing, or an "other edition" — opens on
   // that image near the front, and prev/next spans all editions.
-  const pubs = card.publications || [];
+  // When an artist facet is selected, only that artist's printings are shown.
+  let pubs = card.publications || [];
+  if (artists && artists.size > 0) pubs = pubs.filter((p) => artists.has(p.artist));
   const hasEditions = editions && editions.size > 0;
   const ordered = hasEditions
     ? pubs.filter((p) => editions.has(p.edition))
