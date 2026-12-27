@@ -196,7 +196,8 @@ object AllSetConverter
             mtgoFoilPrice = computePrices(prices.get(card.uuid), foil = true, online = true),
             block = edition.block,
             multiverseId = card.identifiers.multiverseId.flatMap(_.toLongOption),
-            scryfallId = card.identifiers.scryfallId
+            scryfallId = card.identifiers.scryfallId,
+            artist = card.artist
           )
         },
         abilities = _abilities(title, description, abilities),
