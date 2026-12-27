@@ -16,5 +16,6 @@ case class Publication(
     mtgoFoilPrice: Option[Double],
     block: Option[String],
     multiverseId: Option[Long],
-    scryfallId: Option[String]
+    scryfallId: Option[String],
+    artist: Option[String]
 )

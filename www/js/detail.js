@@ -92,6 +92,7 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
   if (date) parts.push(date);
   if (pub.rarity) parts.push(pub.rarity);
   if (pub.collectorNumber) parts.push(`#${pub.collectorNumber}`);
+  if (pub.artist) parts.push(pub.artist);
   meta.textContent = parts.join(' · ');
   info.appendChild(meta);
 
