@@ -19,17 +19,17 @@ lazy val root = (project in file("."))
       jsoup,
       jsoniter_core,
       scribe,
-      sttp,
+      sttp
     ),
     libraryDependencies ++= List(specs2_core, specs2_junit).map(_ % Test),
     Compile / run / mainClass        := Some("fr.gstraymond.task.MtgIndexScala"),
     Compile / packageBin / mainClass := Some("fr.gstraymond.task.MtgIndexScala"),
-    GraalVMNativeImage / mainClass := Some("fr.gstraymond.task.MtgIndexScala"),
+    GraalVMNativeImage / mainClass   := Some("fr.gstraymond.task.MtgIndexScala"),
     graalVMNativeImageCommand := "/Library/Java/JavaVirtualMachines/graalvm-23.jdk/Contents/Home/bin/native-image",
     scalacOptions ++= Seq(
       // https://docs.scala-lang.org/scala3/reference/other-new-features/indentation.html
       "-no-indent",
-      //"-rewrite",
+      // "-rewrite",
       // https://docs.scala-lang.org/scala3/reference/other-new-features/safe-initialization.html
       "-Wsafe-init",
       // https://docs.scala-lang.org/scala3/guides/migration/tooling-migration-mode.html
