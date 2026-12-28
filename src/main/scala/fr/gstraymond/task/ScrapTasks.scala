@@ -18,6 +18,14 @@ object FormatScrapTask extends Task[Seq[ScrapedFormat]] {
   override def process: Future[Seq[ScrapedFormat]] = FormatScraper.scrap.map(storeFormats)
 }
 
+object CardsJsonTask extends Task[Seq[MTGCard]] {
+  override def process: Future[Seq[MTGCard]] =
+    for
+      abilities <- AbilityScraper.scrap
+      mtgCards  <- AllSetConverter.convert(loadAllSet, abilities, loadAllPrices)
+    yield storeMTGCards(mtgCards)
+}
+
 object CardPictureDLTask extends Task[Unit] {
   override def process: Future[Unit] = CardPictureDownloader.download(loadMTGCards)
 }
