@@ -54,10 +54,15 @@ export function searchCards(state) {
   return uriSearch(SEARCH_URL, buildSource(state));
 }
 
-// Start search (Android parity, SearchOptions.START_SEARCH_OPTIONS): match_all,
-// a single hit sorted by newest publication date. Used on the default screen to
-// derive the newest edition (app.js renderLatestEdition). Facets are still
-// aggregated so the sidebar shows the full distribution, as in the app.
+// Start search (Android parity, SearchOptions.START_SEARCH_OPTIONS): match_all.
+// Used on the default screen to derive the newest edition (app.js
+// renderLatestEdition). Several hits are fetched (sorted by newest publication
+// date) so app.js can pick the newest *released* edition across them — a single
+// hit may carry a future-dated printing (e.g. MagicFest 2027, 2027-01-01) that
+// must not be featured as the "newest". Facets are still aggregated so the
+// sidebar shows the full distribution, as in the app.
+const START_SCAN_SIZE = 30;
+
 export function startSearch(facetSizes) {
   const aggs = {};
   for (const [field, size] of facetSizes) {
@@ -66,7 +71,9 @@ export function startSearch(facetSizes) {
   return uriSearch(SEARCH_URL, {
     query: { match_all: {} },
     from: 0,
-    size: 1,
+    size: START_SCAN_SIZE,
+    // Only the fields the newest-edition banner needs, to keep the payload small.
+    _source: ['publications.edition', 'publications.editionReleaseDate', 'publications.stdEditionCode'],
     aggs,
     track_total_hits: true,
     sort: [

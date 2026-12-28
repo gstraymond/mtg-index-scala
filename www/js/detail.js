@@ -43,9 +43,10 @@ function shortReleaseDate(ts) {
 }
 
 // One printing row: thumbnail + set icon + clickable edition name + meta
-// (rarity · collector number · price · foil price). Shared by the Printings
-// section and the collapsed "other editions" section so both render identically.
-function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
+// (rarity · collector number · price · foil price). The artist name in the meta
+// line is also clickable (searches that artist). Shared by the Printings section
+// and the collapsed "other editions" section so both render identically.
+function pubRow(card, pub, { onOpenGallery, onSearchEdition, onSearchArtist }) {
   const row = document.createElement('div');
   row.className = 'detail-pub';
 
@@ -93,13 +94,31 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
   info.appendChild(titleRow);
   const meta = document.createElement('span');
   meta.className = 'detail-pub-meta';
-  const parts = [];
-  // Release date (short "month year") first, then rarity, artist.
+  // Release date (short "month year"), rarity, then the artist — the artist name
+  // is a clickable button that searches that artist's printings (Artist facet),
+  // mirroring the clickable edition name.
   const date = shortReleaseDate(pub.editionReleaseDate);
-  if (date) parts.push(date);
-  if (pub.rarity) parts.push(pub.rarity);
-  if (pub.artist) parts.push(pub.artist);
-  meta.textContent = parts.join(' · ');
+  const bits = [];
+  if (date) bits.push({ text: date });
+  if (pub.rarity) bits.push({ text: pub.rarity });
+  if (pub.artist) bits.push({ artist: pub.artist });
+  bits.forEach((bit, i) => {
+    if (i > 0) meta.appendChild(document.createTextNode(' · '));
+    if (bit.artist) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'detail-pub-artist';
+      btn.textContent = bit.artist;
+      btn.title = t('searchArtist');
+      btn.addEventListener('click', () => {
+        closeModal();
+        if (onSearchArtist) onSearchArtist(bit.artist);
+      });
+      meta.appendChild(btn);
+    } else {
+      meta.appendChild(document.createTextNode(bit.text));
+    }
+  });
   info.appendChild(meta);
 
   // Price on its own line below the meta, emphasised. Foil price marked " *".
@@ -121,7 +140,7 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition }) {
 }
 
 export function openDetails(card, opts = {}) {
-  const { onOpenGallery, onSearchEdition, editions, artists } = opts;
+  const { onOpenGallery, onSearchEdition, onSearchArtist, editions, artists } = opts;
 
   const panel = document.createElement('div');
   panel.className = 'detail';
@@ -223,7 +242,7 @@ export function openDetails(card, opts = {}) {
     const list = document.createElement('div');
     list.className = 'detail-pubs';
     for (const pub of pubs) {
-      list.appendChild(pubRow(card, pub, { onOpenGallery, onSearchEdition }));
+      list.appendChild(pubRow(card, pub, { onOpenGallery, onSearchEdition, onSearchArtist }));
     }
     const wrap = document.createElement('div');
     wrap.appendChild(list);
@@ -254,7 +273,7 @@ export function openDetails(card, opts = {}) {
       const list = document.createElement('div');
       list.className = 'detail-other-list';
       for (const pub of otherPubs) {
-        list.appendChild(pubRow(card, pub, { onOpenGallery, onSearchEdition }));
+        list.appendChild(pubRow(card, pub, { onOpenGallery, onSearchEdition, onSearchArtist }));
       }
       det.appendChild(list);
       // Android parity: foil hint when any other publication has a foil price.
