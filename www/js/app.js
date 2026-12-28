@@ -298,6 +298,7 @@ function handleOpenDetails(card) {
   openDetails(card, {
     onOpenGallery: handleOpenGallery,
     onSearchEdition: handleSearchEdition,
+    onSearchArtist: handleSearchArtist,
     editions: selectedEditions(),
     artists: selectedArtists(),
   });
@@ -310,6 +311,19 @@ function handleOpenDetails(card) {
 function handleSearchEdition(edition) {
   state.filters.clear();
   state.filters.set('editions.exact', new Set([edition]));
+  state.text = '';
+  els.input.value = '';
+  pushUrl();
+  search();
+}
+
+// Artist name clicked in the detail dialog: search that artist's printings.
+// Mirrors handleSearchEdition (and the Artist facet): text and facets are
+// dropped so the result is exactly the artist's cards. The dialog is already
+// closed by detail.js before this runs.
+function handleSearchArtist(artist) {
+  state.filters.clear();
+  state.filters.set('artists.exact', new Set([artist]));
   state.text = '';
   els.input.value = '';
   pushUrl();
@@ -399,20 +413,23 @@ function isStartSearch() {
   return !state.text.trim() && state.filters.size === 0;
 }
 
-// Newest publication from the start search's first hit (Android parity: the hit
-// with the newest publication date, then its most recent publication). Returned
-// as the publication object so the banner can show its edition, release date
-// and set symbol.
+// Newest *released* publication across the start search's fetched hits. Only
+// publications whose release date is already past (<= now) are considered, so a
+// future-dated printing (e.g. MagicFest 2027, 2027-01-01) is never featured as
+// the "newest" edition. Returned as the publication object so the banner can
+// show its edition, release date and set symbol.
 function newestPublication(data) {
-  const hit = data.hits.hits[0];
-  const pubs = (hit && hit._source && hit._source.publications) || [];
+  const now = Date.now();
   let pub = null;
   let maxDate = 0;
-  for (const p of pubs) {
-    const d = p.editionReleaseDate || 0;
-    if (d > maxDate) {
-      maxDate = d;
-      pub = p;
+  for (const hit of data.hits.hits) {
+    const pubs = (hit && hit._source && hit._source.publications) || [];
+    for (const p of pubs) {
+      const d = p.editionReleaseDate || 0;
+      if (d <= now && d > maxDate) {
+        maxDate = d;
+        pub = p;
+      }
     }
   }
   return pub;

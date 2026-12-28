@@ -58,14 +58,27 @@ export function visiblePubs(card, editions) {
 }
 
 // The publication whose illustration is shown as the card face / main image.
-// When an Artist facet value is selected, that artist's printing is preferred
-// (so the displayed illustration reflects the chosen artist, like the chosen
-// edition); otherwise the first visible publication.
+// Priority: a printing matching BOTH the selected edition(s) and the selected
+// artist; then the artist's printing across all editions (so the face reflects
+// the chosen artist even when the selected editions have no printing by them —
+// e.g. Blood Crypt with Star Trek + Rob Alexander shows Rob Alexander's art, not
+// the Star Trek reprint); then the selected edition's printing; finally the
+// first publication.
 export function facePub(card, editions, artists) {
-  const pubs = visiblePubs(card, editions);
-  if (artists && artists.size > 0) {
-    const match = pubs.find((p) => artists.has(p.artist));
-    if (match) return match;
+  const pubs = card.publications || [];
+  const hasArtists = artists && artists.size > 0;
+  const hasEditions = editions && editions.size > 0;
+  if (hasArtists) {
+    const both = pubs.find(
+      (p) => artists.has(p.artist) && (!hasEditions || editions.has(p.edition))
+    );
+    if (both) return both;
+    const artist = pubs.find((p) => artists.has(p.artist));
+    if (artist) return artist;
+  }
+  if (hasEditions) {
+    const edition = pubs.find((p) => editions.has(p.edition));
+    if (edition) return edition;
   }
   return pubs.length ? pubs[0] : null;
 }
