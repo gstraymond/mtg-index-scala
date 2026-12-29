@@ -370,6 +370,8 @@ function clearFilters() {
 async function search() {
   gen++;
   const myGen = gen;
+  // A fresh search shows results from the top: reset any stale scroll position.
+  window.scrollTo(0, 0);
   els.status.textContent = '';
   els.status.className = 'status';
   showProgress();
