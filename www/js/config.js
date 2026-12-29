@@ -6,6 +6,14 @@ export const AUTOCOMPLETE_URL = 'https://search.mtg-search.com/autocomplete/_sea
 
 export const PAGE_SIZE = 30;
 
+// Exclude the "promos" family plus the two exact reprint products.
+const EXCLUDE_EDITION_RX = /\bpromos\b|^The List$|^Secret Lair Drop$/i;
+
+// False for editions excluded from collector-number sort/badge (name match).
+export function isCollectorSortableEdition(edition) {
+  return !EXCLUDE_EDITION_RX.test(edition);
+}
+
 // Facet values shown before the "show more…" button.
 export const FACET_SIZE = 5;
 
