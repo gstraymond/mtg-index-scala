@@ -631,6 +631,28 @@ button { font: inherit; cursor: pointer; }
 
 .card-face-zoom svg { width: 16px; height: 16px; }
 
+/* Collector-number badge at the bottom-left of each card: the number within
+   the selected edition(s), shown when Set editions are selected (the grid is
+   then sorted by this number). Same height as the loupe chip, mirrored on the
+   left. */
+.card-num {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
 /* Reserve the card's aspect ratio (672×936) so the grid has a stable height
    before the lazy images load. Without it the grid collapses on first paint,
    the #load-more sentinel lands inside the viewport, and the IntersectionObserver

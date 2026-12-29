@@ -57,6 +57,15 @@ export function visiblePubs(card, editions) {
   return pubs.filter((p) => editions.has(p.edition));
 }
 
+// Collector number within a single selected edition: the number shown as a
+// badge at the bottom-left of the card. Only when exactly one edition is
+// selected (numbers are edition-specific; the grid is then sorted by it).
+export function collectorNumber(card, editions) {
+  if (!editions || editions.size !== 1) return null;
+  const pub = (card.publications || []).find((p) => editions.has(p.edition));
+  return pub && pub.collectorNumber ? String(pub.collectorNumber) : null;
+}
+
 // The publication whose illustration is shown as the card face / main image.
 // Priority: a printing matching BOTH the selected edition(s) and the selected
 // artist; then the artist's printing across all editions (so the face reflects
@@ -141,6 +150,19 @@ export function renderResults(container, hits, opts) {
 
     cell.appendChild(face);
     cell.appendChild(zoom);
+
+    // Collector-number badge (bottom-left): the number within the single
+    // selected edition, shown only when exactly one edition is selected (the
+    // grid is then sorted by this number). pointer-events: none so clicks pass
+    // through to the face button underneath.
+    const num = collectorNumber(card, editions);
+    if (num) {
+      const badge = document.createElement('span');
+      badge.className = 'card-num';
+      badge.textContent = `#${num}`;
+      cell.appendChild(badge);
+    }
+
     container.appendChild(cell);
   }
 }
