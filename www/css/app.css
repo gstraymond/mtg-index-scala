@@ -847,31 +847,32 @@ button { font: inherit; cursor: pointer; }
 /* Collector number (#XXX) next to the edition name, secondary styling. */
 .detail-pub-num { color: var(--muted); font-size: 13px; white-space: nowrap; }
 
-/* Edition name rendered as a link-like button (searches the edition). */
+/* Edition name: gold link (searches the edition), discoverable without hover. */
 .detail-pub-edition {
   background: none;
   border: 0;
   padding: 0;
-  color: inherit;
+  color: var(--accent);
   font-weight: 600;
+  cursor: pointer;
   text-align: left;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.detail-pub-edition:hover { color: var(--accent); text-decoration: underline; }
+.detail-pub-edition:hover { text-decoration: underline; }
 .detail-pub-meta { color: var(--muted); font-size: 13px; }
-/* Artist name inside the meta line: link-like button (searches the artist). */
+/* Artist name: gold link (searches the artist), discoverable without hover. */
 .detail-pub-artist {
   background: none;
   border: 0;
   padding: 0;
-  color: inherit;
+  color: var(--accent);
   font: inherit;
   cursor: pointer;
 }
-.detail-pub-artist:hover { color: var(--accent); text-decoration: underline; }
+.detail-pub-artist:hover { text-decoration: underline; }
 
 /* Price on its own line below the meta, emphasised. */
 .detail-pub-price { font-weight: 700; color: var(--accent); font-size: 14px; }
