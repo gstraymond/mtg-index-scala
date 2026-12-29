@@ -1,7 +1,17 @@
-// Image lightbox / gallery for a card's printings.
+// Image lightbox / gallery.
+//
+// Two modes share the same overlay:
+//  - openGallery(card, focusSrc, editions, artists): a single card — prev/next
+//    cycles that card's printings. Used from the details dialog.
+//  - openGallerySlideshow(cards, focusCard, focusSrc, editions, artists): the
+//    whole results gallery, card-to-card — one slideshow step per card showing
+//    that card's grid "face" image; prev/next jumps from card to card. Used from
+//    the results-grid loupe.
+
+import { facePub } from './results.js';
 
 let overlay = null;
-let images = [];
+let entries = []; // slideshow sequence: { src, card }
 let index = 0;
 
 // The pics repo usually stores 672×936 images, but a few printings are only
@@ -23,20 +33,24 @@ function applyZoom(img) {
 function render() {
   const imgWrap = overlay.querySelector('.lightbox-img');
   const counter = overlay.querySelector('.lightbox-count');
+  const title = overlay.querySelector('.lightbox-title');
   const img = imgWrap.querySelector('img');
-  if (!images.length) return;
+  if (!entries.length) return;
+  const entry = entries[index];
   img.classList.remove('zoomed');
   img.style.width = '';
   img.style.height = '';
-  img.src = images[index];
-  counter.textContent = `${index + 1} / ${images.length}`;
+  img.src = entry.src;
+  img.alt = entry.card.title;
+  title.textContent = entry.card.title;
+  counter.textContent = `${index + 1} / ${entries.length}`;
   overlay.querySelector('.lightbox-prev').disabled = index <= 0;
-  overlay.querySelector('.lightbox-next').disabled = index >= images.length - 1;
+  overlay.querySelector('.lightbox-next').disabled = index >= entries.length - 1;
 }
 
 function move(delta) {
   const next = index + delta;
-  if (next < 0 || next >= images.length) return;
+  if (next < 0 || next >= entries.length) return;
   index = next;
   render();
 }
@@ -47,13 +61,9 @@ function onKey(e) {
   else if (e.key === 'ArrowRight') move(1);
 }
 
-export function openGallery(card, focusSrc = null, editions = null, artists = null) {
-  closeLightbox();
-  // Every printing of the card, ordered like the details dialog: the selected
-  // edition(s)' printings first, then the remaining editions. So a click on any
-  // thumbnail — the main image, a printing, or an "other edition" — opens on
-  // that image near the front, and prev/next spans all editions.
-  // When an artist facet is selected, only that artist's printings are shown.
+// Ordered, deduplicated image list for one card (details dialog): selected
+// editions first, artist-filtered, deduplicated.
+function cardImages(card, editions, artists) {
   let pubs = card.publications || [];
   if (artists && artists.size > 0) pubs = pubs.filter((p) => artists.has(p.artist));
   const hasEditions = editions && editions.size > 0;
@@ -62,18 +72,39 @@ export function openGallery(card, focusSrc = null, editions = null, artists = nu
         .concat(pubs.filter((p) => !editions.has(p.edition)))
     : pubs;
   const seen = new Set();
-  images = [];
+  const srcs = [];
   for (const pub of ordered) {
-    const src = pub.image || pub.editionImage;
-    if (src && !seen.has(src)) {
-      seen.add(src);
-      images.push(src);
+    const s = pub.image || pub.editionImage;
+    if (s && !seen.has(s)) {
+      srcs.push(s);
+      seen.add(s);
     }
   }
-  if (!images.length) return;
-  // Open on the printing the user clicked, when it is part of the gallery.
-  const focus = focusSrc ? images.indexOf(focusSrc) : -1;
-  index = focus >= 0 ? focus : 0;
+  return srcs.map((src) => ({ src, card }));
+}
+
+// Where to open: the exact clicked image when present, else the first image of
+// the clicked card, else the first image overall.
+function focusIndex(focusCard, focusSrc) {
+  if (focusCard) {
+    const first = entries.findIndex((e) => e.card === focusCard);
+    if (first >= 0) {
+      const exact = entries.findIndex((e) => e.card === focusCard && e.src === focusSrc);
+      return exact >= 0 ? exact : first;
+    }
+  }
+  if (focusSrc) {
+    const exact = entries.findIndex((e) => e.src === focusSrc);
+    if (exact >= 0) return exact;
+  }
+  return 0;
+}
+
+// Build the overlay and open on the focused image.
+function mount(list, focusCard, focusSrc) {
+  closeLightbox();
+  if (!list.length) return;
+  entries = list;
 
   overlay = document.createElement('div');
   overlay.className = 'lightbox-overlay';
@@ -82,7 +113,6 @@ export function openGallery(card, focusSrc = null, editions = null, artists = nu
   bar.className = 'lightbox-bar';
   const title = document.createElement('span');
   title.className = 'lightbox-title';
-  title.textContent = card.title;
   bar.appendChild(title);
 
   const counter = document.createElement('span');
@@ -127,7 +157,26 @@ export function openGallery(card, focusSrc = null, editions = null, artists = nu
   document.addEventListener('keydown', onKey);
   document.body.appendChild(overlay);
   document.body.classList.add('modal-open');
+
+  index = focusIndex(focusCard, focusSrc);
   render();
+}
+
+// Single card (details dialog): prev/next cycles this card's printings.
+export function openGallery(card, focusSrc = null, editions = null, artists = null) {
+  mount(cardImages(card, editions, artists), card, focusSrc);
+}
+
+// Whole gallery (results grid), card-to-card: one slideshow step per card,
+// showing that card's grid face image. prev/next jumps from card to card.
+export function openGallerySlideshow(cards, focusCard, focusSrc, editions, artists) {
+  const list = [];
+  for (const card of cards) {
+    const face = facePub(card, editions, artists);
+    const s = face ? (face.image || face.editionImage) : null;
+    if (s) list.push({ src: s, card });
+  }
+  mount(list, focusCard, focusSrc);
 }
 
 export function closeLightbox() {
@@ -135,6 +184,6 @@ export function closeLightbox() {
   document.removeEventListener('keydown', onKey);
   overlay.remove();
   overlay = null;
-  images = [];
+  entries = [];
   document.body.classList.remove('modal-open');
 }
