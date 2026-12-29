@@ -6,7 +6,7 @@ import { renderFacets, collapseFacets } from './facets.js';
 import { renderResults } from './results.js';
 import { setSymbolImg } from './setIcon.js';
 import { openDetails } from './detail.js';
-import { openGallery } from './lightbox.js';
+import { openGallery, openGallerySlideshow } from './lightbox.js';
 import { attachAutocomplete } from './autocomplete.js';
 import { buildQuery, parseQuery } from './urlstate.js';
 
@@ -290,8 +290,16 @@ function selectedArtists() {
   return state.filters.get('artists.exact') || null;
 }
 
+// Details dialog: single-card lightbox (prev/next cycles this card's printings).
 function handleOpenGallery(card, focusSrc) {
   openGallery(card, focusSrc, selectedEditions(), selectedArtists());
+}
+
+// Results grid: gallery slideshow across every loaded card, opening on the
+// clicked card's grid face image.
+function handleOpenGallerySlideshow(card, focusSrc) {
+  const cards = state.cards.map((hit) => hit._source);
+  openGallerySlideshow(cards, card, focusSrc, selectedEditions(), selectedArtists());
 }
 
 function handleOpenDetails(card) {
@@ -508,7 +516,7 @@ async function loadMore() {
     state.cards = state.cards.concat(hits);
     state.total = data.hits.total.value;
     renderResults(els.results, hits, {
-      onOpenGallery: handleOpenGallery,
+      onOpenGallery: handleOpenGallerySlideshow,
       onOpenDetails: handleOpenDetails,
       append: true,
       editions: selectedEditions(),
@@ -543,7 +551,7 @@ function renderFacetsAndResults() {
     renderLatestEdition(lastData);
   } else {
     renderResults(els.results, state.cards, {
-      onOpenGallery: handleOpenGallery,
+      onOpenGallery: handleOpenGallerySlideshow,
       onOpenDetails: handleOpenDetails,
       editions: selectedEditions(),
       artists: selectedArtists(),
