@@ -16,9 +16,11 @@ trait DevotionsField {
           .map { color =>
             castingCost
               .split(" ")
+              // Each mana symbol (pure or hybrid, e.g. {2/R}) counts as one
+              // toward devotion to each color it contains — never the generic
+              // number. Hybrid symbols count once per color (CR: devotion).
               .collect {
-                case symbol if symbol.contains(color.symbol) && symbol.contains("/") => symbol.head.toString.toInt
-                case symbol if symbol.contains(color.symbol)                         => 1
+                case symbol if symbol.contains(color.symbol) => 1
               }
               .sum
           }
