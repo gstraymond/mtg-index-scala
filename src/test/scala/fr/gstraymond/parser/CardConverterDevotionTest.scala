@@ -66,6 +66,64 @@ class CardConverterDevotionTest extends Specification with DevotionsField {
     "Kozilek, the Great Distortion" in {
       _devotion("8 C C") === Seq.empty
     }
+
+    // --- Hybrid / phyrexian regressions -------------------------------------
+    // A mana symbol (pure or hybrid) counts ONCE toward devotion to each color
+    // it contains, never its generic number. These guard the fix: the old code
+    // took the leading digit of hybrid tokens (e.g. {2/R} -> 2), doubling values
+    // and crashing on guild hybrids (W/U -> "W".toInt).
+
+    "Mono-coloured hybrid counts one, not its generic number" in {
+      _devotion("2/R") === Seq(1)
+    }
+
+    "Wildgrowth Archaic ({2/G}{2/G})" in {
+      _devotion("2/G 2/G") === Seq(2)
+    }
+
+    "Convention Maro (1 G 2/U 2/R)" in {
+      _devotion("1 G 2/U 2/R") === Seq(1)
+    }
+
+    "Guild hybrid counts one per colour (no crash on W/U)" in {
+      _devotion("W/U") === Seq(1)
+    }
+
+    "Repeated guild hybrid" in {
+      _devotion("W/U W/U") === Seq(2)
+    }
+
+    "Pure + hybrid of the same colour add up" in {
+      _devotion("R 2/R") === Seq(2)
+    }
+
+    "Hybrid + pure of different colours collapse via distinct" in {
+      _devotion("2/R W") === Seq(1)
+    }
+
+    "Phyrexian hybrid counts its colour" in {
+      _devotion("W/P") === Seq(1)
+    }
+
+    "Phyrexian generic has no colour" in {
+      _devotion("2/P") === Seq.empty
+    }
+
+    "Empty casting cost" in {
+      _devotion("") === Seq.empty
+    }
+
+    "Instant with hybrid cost is excluded" in {
+      _devotions(Some("Instant"), Some("2/R 2/R")) === Seq.empty
+    }
+
+    "Sorcery with hybrid cost is excluded" in {
+      _devotions(Some("Sorcery"), Some("2/G 2/G")) === Seq.empty
+    }
+
+    "Planeswalker with hybrid cost counts" in {
+      _devotions(Some("Legendary Planeswalker"), Some("2/U 2/R")) === Seq(1)
+    }
   }
 
   private def _devotion(cc: String) =
