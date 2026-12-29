@@ -874,8 +874,8 @@ button { font: inherit; cursor: pointer; }
 }
 .detail-pub-artist:hover { text-decoration: underline; }
 
-/* Price on its own line below the meta, emphasised. */
-.detail-pub-price { font-weight: 700; color: var(--accent); font-size: 14px; }
+/* Price on its own line below the meta, emphasised (bold, not gold — links are gold). */
+.detail-pub-price { font-weight: 700; color: var(--text); font-size: 14px; }
 
 .foil-hint { color: var(--accent); font-size: 12px; margin-top: 8px; }
 
