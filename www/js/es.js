@@ -31,8 +31,49 @@ export function buildSource({ text, filters, from, size, facetSizes }) {
   }
 
   const source = { query, from, size, aggs, track_total_hits: true };
-  // Relevance sort when a text query is present, stable index order otherwise.
-  source.sort = trimmed ? ['_score'] : ['_id'];
+
+  // Exactly one edition selected: order by the collector number within it.
+  // ES cannot sort by a field of an object array per selected edition, so a
+  // script sort reads each hit's publications and returns the number of the
+  // printing in that edition. Cards without such a printing (and non-numeric
+  // numbers) sort last. With 0 or several editions the sort stays default
+  // (relevance / index order) — sorting by number across several editions is
+  // meaningless.
+  // Painless quirks on this ES (7.10): try/catch does not compile, and a
+  // literal `true` used as an `if` condition does not compile either — hence
+  // the boolean variable and the Character.isDigit digit-check instead of a
+  // try/catch around parseInt.
+  const editions = filters.get('editions.exact');
+  if (editions && editions.size === 1) {
+    source.sort = [
+      {
+        _script: {
+          type: 'number',
+          script: {
+            source: [
+              'def eds = params.editions;',
+              'def num = null;',
+              'for (p in params._source.publications) {',
+              '  if (eds.contains(p.edition)) { num = p.collectorNumber; break; }',
+              '}',
+              'if (num == null) return 1000000000;',
+              'def ok = true;',
+              'for (c in num.toCharArray()) {',
+              '  if (!Character.isDigit(c)) { ok = false; break; }',
+              '}',
+              'if (!ok) return 1000000000;',
+              'return Integer.parseInt(num);',
+            ].join('\n'),
+            params: { editions: [...editions] },
+          },
+          order: 'asc',
+        },
+      },
+    ];
+  } else {
+    // Relevance sort when a text query is present, stable index order otherwise.
+    source.sort = trimmed ? ['_score'] : ['_id'];
+  }
   return source;
 }
 
