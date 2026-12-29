@@ -77,7 +77,11 @@ button { font: inherit; cursor: pointer; }
   display: flex;
   align-items: center;
   gap: 10px;
+  text-decoration: none;
+  color: inherit;
 }
+
+.brand:hover .brand-logo { opacity: 0.8; }
 
 .brand-logo {
   width: 40px;
