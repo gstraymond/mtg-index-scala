@@ -1,6 +1,6 @@
 // App orchestrator: owns state, wires the UI, runs searches.
 import { FACETS, PAGE_SIZE, FACET_SIZE } from './config.js';
-import { setLang, getLang, t, formatCount } from './i18n.js';
+import { setLang, getLang, t, formatCount, facetLabel } from './i18n.js';
 import { searchCards, startSearch } from './es.js';
 import { renderFacets, collapseFacets } from './facets.js';
 import { renderResults } from './results.js';
@@ -21,6 +21,7 @@ const state = {
   facetSizes: new Map(),
 };
 for (const f of FACETS) state.facetSizes.set(f.field, FACET_SIZE);
+const FACET_BY_FIELD = new Map(FACETS.map((f) => [f.field, f]));
 
 const els = {};
 let lastData = null;
@@ -563,13 +564,16 @@ function renderFilterBar() {
   els.filterBar.textContent = '';
   let hasFilters = false;
   for (const [field, values] of state.filters) {
+    const facet = FACET_BY_FIELD.get(field);
     for (const value of values) {
       hasFilters = true;
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'filter-chip';
       const label = document.createElement('span');
-      label.textContent = value;
+      // Numeric values are ambiguous alone; prefix them with the facet name.
+      label.textContent =
+        facet && /^\d+(\.\d+)?$/.test(value) ? `${facetLabel(facet)} ${value}` : value;
       chip.appendChild(label);
       const x = document.createElement('span');
       x.className = 'filter-chip-x';
