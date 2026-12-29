@@ -40,7 +40,11 @@ class CardConverterDevotionTest extends Specification with DevotionsField {
     }
 
     "Reaper King" in {
-      _devotion("2/W 2/U 2/B 2/R 2/G") === Seq(2)
+      _devotion("2/W 2/U 2/B 2/R 2/G") === Seq(1)
+    }
+
+    "Magmablood Archaic" in {
+      _devotion("2/R 2/R 2/R") === Seq(3)
     }
 
     "Act of Aggression" in {
