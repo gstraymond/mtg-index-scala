@@ -1,7 +1,7 @@
 // Elasticsearch client. Uses the URI-search endpoint (GET ?source=…&source_content_type=…)
 // exposed by the nginx proxy at search.mtg-search.com (GET-only, CORS *).
 
-import { SEARCH_URL, AUTOCOMPLETE_URL } from './config.js';
+import { SEARCH_URL, AUTOCOMPLETE_URL, isCollectorSortableEdition } from './config.js';
 
 // Aggregation keys must avoid characters ES dislikes in agg names.
 export function aggKey(field) {
@@ -32,19 +32,13 @@ export function buildSource({ text, filters, from, size, facetSizes }) {
 
   const source = { query, from, size, aggs, track_total_hits: true };
 
-  // Exactly one edition selected: order by the collector number within it.
-  // ES cannot sort by a field of an object array per selected edition, so a
-  // script sort reads each hit's publications and returns the number of the
-  // printing in that edition. Cards without such a printing (and non-numeric
-  // numbers) sort last. With 0 or several editions the sort stays default
-  // (relevance / index order) — sorting by number across several editions is
-  // meaningless.
-  // Painless quirks on this ES (7.10): try/catch does not compile, and a
-  // literal `true` used as an `if` condition does not compile either — hence
-  // the boolean variable and the Character.isDigit digit-check instead of a
-  // try/catch around parseInt.
+  // Single non-excluded edition selected: sort by its collector number via a
+  // script (ES can't sort an object-array field per edition). Cards without a
+  // digits-only number sort last. Painless (ES 7.10): no try/catch and no
+  // literal `true` as an if-condition — hence the boolean var + isDigit check.
   const editions = filters.get('editions.exact');
-  if (editions && editions.size === 1) {
+  const singleEdition = editions && editions.size === 1 ? [...editions][0] : null;
+  if (singleEdition && isCollectorSortableEdition(singleEdition)) {
     source.sort = [
       {
         _script: {

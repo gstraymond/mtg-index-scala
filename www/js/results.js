@@ -2,6 +2,7 @@
 // dialog. The list is deliberately minimal (a "spoiler" grid of card faces) —
 // cost, type, P/T, description and prices all live in the details dialog.
 import { t, getLang } from './i18n.js';
+import { isCollectorSortableEdition } from './config.js';
 
 // Magnifying-glass icon for the per-card loupe (opens the card fullscreen).
 const ZOOM_ICON =
@@ -57,11 +58,11 @@ export function visiblePubs(card, editions) {
   return pubs.filter((p) => editions.has(p.edition));
 }
 
-// Collector number within a single selected edition: the number shown as a
-// badge at the bottom-left of the card. Only when exactly one edition is
-// selected (numbers are edition-specific; the grid is then sorted by it).
+// #N badge: collector number within the single selected edition, else null.
 export function collectorNumber(card, editions) {
   if (!editions || editions.size !== 1) return null;
+  const [edition] = [...editions];
+  if (!isCollectorSortableEdition(edition)) return null;
   const pub = (card.publications || []).find((p) => editions.has(p.edition));
   return pub && pub.collectorNumber ? String(pub.collectorNumber) : null;
 }
@@ -152,9 +153,9 @@ export function renderResults(container, hits, opts) {
     cell.appendChild(zoom);
 
     // Collector-number badge (bottom-left): the number within the single
-    // selected edition, shown only when exactly one edition is selected (the
-    // grid is then sorted by this number). pointer-events: none so clicks pass
-    // through to the face button underneath.
+    // selected edition, shown only when exactly one edition is selected and its
+    // numbering is sequential (the grid is then sorted by this number).
+    // pointer-events: none so clicks pass through to the face button underneath.
     const num = collectorNumber(card, editions);
     if (num) {
       const badge = document.createElement('span');
