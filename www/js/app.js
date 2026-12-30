@@ -1,11 +1,12 @@
 // App orchestrator: owns state, wires the UI, runs searches.
 import { FACETS, PAGE_SIZE, FACET_SIZE } from './config.js';
 import { setLang, getLang, t, formatCount, facetLabel } from './i18n.js';
-import { searchCards, startSearch } from './es.js';
+import { searchCards, startSearch, fetchCardById } from './es.js';
 import { renderFacets, collapseFacets } from './facets.js';
 import { renderResults } from './results.js';
 import { setSymbolImg } from './setIcon.js';
 import { openDetails } from './detail.js';
+import { closeModal, isModalOpen } from './modal.js';
 import { openGallery, openGallerySlideshow } from './lightbox.js';
 import { attachAutocomplete } from './autocomplete.js';
 import { buildQuery, parseQuery } from './urlstate.js';
@@ -18,6 +19,7 @@ const state = {
   loading: false,
   lang: 'en',
   theme: 'light',
+  card: null, // _id of the card whose detail dialog is open (URL-shareable)
   facetSizes: new Map(),
 };
 for (const f of FACETS) state.facetSizes.set(f.field, FACET_SIZE);
@@ -69,6 +71,7 @@ function init() {
   const parsed = parseQuery(location.search);
   state.text = parsed.text;
   state.filters = parsed.filters;
+  state.card = parsed.card || null;
   state.lang = parsed.lang || DEFAULT_LANG;
   applyLanguage(state.lang);
 
@@ -137,6 +140,7 @@ function init() {
   scrollObserver.observe(els.loadMore);
 
   search();
+  if (state.card) openCardFromUrl(state.card);
 }
 
 function applyChromeText() {
@@ -209,6 +213,7 @@ function pushUrl() {
     filters: state.filters,
     lang: state.lang,
     theme: state.theme,
+    card: state.card,
     defaultLang: DEFAULT_LANG,
     defaultTheme: osTheme(),
   });
@@ -223,6 +228,7 @@ function applyUrlState(historyState) {
   const parsed = parseQuery(location.search);
   state.text = parsed.text;
   state.filters = parsed.filters;
+  state.card = parsed.card || null;
   state.lang = (historyState && historyState.lang) || parsed.lang || DEFAULT_LANG;
   state.theme = (historyState && historyState.theme) || parsed.theme || storedTheme();
   els.input.value = state.text;
@@ -231,6 +237,7 @@ function applyUrlState(historyState) {
   applyChromeText();
   applyThemeUI(state.theme);
   search();
+  syncDetailModal();
 }
 
 function commitText(value) {
@@ -306,14 +313,45 @@ function handleOpenGallerySlideshow(card, focusSrc) {
   openGallerySlideshow(cards, card, focusSrc, selectedEditions(), selectedArtists());
 }
 
-function handleOpenDetails(card) {
+function handleOpenDetails(card, id) {
+  state.card = id || null;
+  pushUrl();
+  showDetails(card);
+}
+
+// Open the detail dialog, wiring the close handler so the URL drops the card.
+function showDetails(card) {
   openDetails(card, {
     onOpenGallery: handleOpenGallery,
     onSearchEdition: handleSearchEdition,
     onSearchArtist: handleSearchArtist,
     editions: selectedEditions(),
     artists: selectedArtists(),
+    onClose: handleDetailClose,
   });
+}
+
+// Detail dialog closed: drop the card from the URL (shareable state).
+function handleDetailClose() {
+  if (state.card) {
+    state.card = null;
+    pushUrl();
+  }
+}
+
+// Fetch a card by its ES _id and open its detail (deep link / share).
+async function openCardFromUrl(id) {
+  try {
+    const data = await fetchCardById(id);
+    const hit = data.hits.hits[0];
+    if (hit) showDetails(hit._source);
+  } catch { /* unresolvable id: leave the page as-is */ }
+}
+
+// Match the open dialog to state.card after a URL navigation (back/forward).
+function syncDetailModal() {
+  if (state.card && !isModalOpen()) openCardFromUrl(state.card);
+  else if (!state.card && isModalOpen()) closeModal();
 }
 
 // Edition name clicked in the detail dialog: search the complete edition.

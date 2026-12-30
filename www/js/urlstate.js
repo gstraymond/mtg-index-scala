@@ -12,7 +12,7 @@ const PARAM_TO_FIELD = new Map(FACETS.map((f) => [f.param, f.field]));
 
 // Build a query string ("?..." or "") from the current state. lang/theme are
 // omitted when they equal the supplied defaults (caller passes OS/browser ones).
-export function buildQuery({ text, filters, lang, theme, defaultLang, defaultTheme }) {
+export function buildQuery({ text, filters, lang, theme, card, defaultLang, defaultTheme }) {
   const p = new URLSearchParams();
   const trimmed = (text || '').trim();
   if (trimmed) p.set('q', trimmed);
@@ -23,6 +23,7 @@ export function buildQuery({ text, filters, lang, theme, defaultLang, defaultThe
   }
   if (lang && lang !== defaultLang) p.set('lang', lang);
   if (theme && theme !== defaultTheme) p.set('theme', theme);
+  if (card) p.set('card', card);
   const s = p.toString();
   return s ? `?${s}` : '';
 }
@@ -40,5 +41,5 @@ export function parseQuery(search) {
     if (!filters.has(field)) filters.set(field, new Set());
     filters.get(field).add(value);
   }
-  return { text, filters, lang: p.get('lang'), theme: p.get('theme') };
+  return { text, filters, lang: p.get('lang'), theme: p.get('theme'), card: p.get('card') || null };
 }

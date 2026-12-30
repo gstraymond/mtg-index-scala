@@ -140,7 +140,7 @@ function pubRow(card, pub, { onOpenGallery, onSearchEdition, onSearchArtist }) {
 }
 
 export function openDetails(card, opts = {}) {
-  const { onOpenGallery, onSearchEdition, onSearchArtist, editions, artists } = opts;
+  const { onOpenGallery, onSearchEdition, onSearchArtist, editions, artists, onClose } = opts;
 
   const panel = document.createElement('div');
   panel.className = 'detail';
@@ -308,7 +308,7 @@ export function openDetails(card, opts = {}) {
     panel.appendChild(section(t('rulings'), list));
   }
 
-  openModal(panel);
+  openModal(panel, onClose || null);
 }
 
 function fact(label, valueNode) {
