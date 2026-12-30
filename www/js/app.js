@@ -259,7 +259,7 @@ function commitText(value) {
 // Power 9 — Power AND 9 — surfaces unrelated cards), an edition/artist clears it
 // and applies the Set/Artist facet, a card also adds its type words to the Type facet,
 // tokens/plain text stay a text search.
-function onSelectSuggestion(item, textValue) {
+async function onSelectSuggestion(item, textValue) {
   // Drop focus so the mobile virtual keyboard closes on submit.
   els.input.blur();
   state.filters.clear();
@@ -276,8 +276,11 @@ function onSelectSuggestion(item, textValue) {
   } else {
     state.text = textValue;
   }
+  // Selecting a card auto-opens its detail dialog; any other kind closes it.
+  state.card = item.kind === 'card' && item.id ? item.id : null;
   pushUrl();
-  search();
+  await search();
+  await syncDetailModal();
 }
 
 // Type-line words as facet values. The `type` field is analysed, so its facet

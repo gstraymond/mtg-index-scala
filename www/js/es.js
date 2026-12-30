@@ -174,7 +174,7 @@ export async function autocomplete(text, size = 10) {
     if (id.startsWith('edition-')) results.push({ kind: 'edition', title, code: src.stdEditionCode || null });
     else if (id.startsWith('artist-')) results.push({ kind: 'artist', title });
     else if (id.startsWith('token-') || id.startsWith('special-')) results.push({ kind: 'token', title });
-    else if (src.type) results.push({ kind: 'card', title, type: src.type });
+    else if (src.type) results.push({ kind: 'card', title, type: src.type, id });
     else results.push({ kind: 'token', title });
   }
   return results;
