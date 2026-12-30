@@ -24,3 +24,4 @@ gmail_password
 project/metals.sbt
 project/project
 /ansible/UPGRADE-PLAN.md
+ftp.conf
