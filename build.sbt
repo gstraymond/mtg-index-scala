@@ -3,7 +3,7 @@ import org.typelevel.sbt.tpolecat.ReleaseMode
 import Dependencies.*
 
 ThisBuild / scalaVersion                 := "3.10.1" // Scala 3.8+ requires JDK 17+ (server JDK 21)
-ThisBuild / version                      := "27"
+ThisBuild / version                      := "28"
 ThisBuild / organization                 := "fr.gstraymond"
 ThisBuild / organizationName             := "gstraymond"
 ThisBuild / packageDoc / publishArtifact := false
