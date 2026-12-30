@@ -18,5 +18,5 @@ source "$CONF_FILE"   # defines HOST, USER, PASSWORD
 
 # mirror -R --delete: local -> remote, true mirror. Target "www" sans slash final => contenu de www/ dans www/ distant.
 # Password via LFTP_PASSWORD env var (lftp --env-password), jamais sur la ligne de commande.
-LFTP_PASSWORD="$PASSWORD" lftp --env-password -u "$USER" "sftp://$HOST" -e "mirror -R --delete \"$LOCAL_DIR\" \"$REMOTE_DIR\""
+LFTP_PASSWORD="$PASSWORD" lftp --env-password -u "$USER" "sftp://$HOST" -e "mirror -R --delete --verbose \"$LOCAL_DIR\" \"$REMOTE_DIR\"; quit"
 echo "Déployé : www/ poussé vers $HOST (dossier $REMOTE_DIR)."
