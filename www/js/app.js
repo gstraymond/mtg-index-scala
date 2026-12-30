@@ -565,6 +565,17 @@ function renderFacetsAndResults() {
   }
 }
 
+// The publication carrying an edition name, taken from the result cards.
+function publicationForEdition(name) {
+  for (const hit of state.cards) {
+    const pubs = (hit && hit._source && hit._source.publications) || [];
+    for (const p of pubs) {
+      if (p.edition === name) return p;
+    }
+  }
+  return null;
+}
+
 function renderFilterBar() {
   els.filterBar.textContent = '';
   let hasFilters = false;
@@ -575,6 +586,11 @@ function renderFilterBar() {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'filter-chip';
+      if (field === 'editions.exact') {
+        const pub = publicationForEdition(value);
+        const img = setSymbolImg(pub && pub.stdEditionCode, pub && pub.rarityCode);
+        if (img) chip.appendChild(img);
+      }
       const label = document.createElement('span');
       // Numeric values are ambiguous alone; prefix them with the facet name.
       label.textContent =

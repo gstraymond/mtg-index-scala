@@ -282,6 +282,8 @@ button { font: inherit; cursor: pointer; }
 
 .filter-chip-x { font-weight: 700; }
 
+.filter-chip .set-icon { height: 14px; }
+
 .filter-clear {
   padding: 5px 10px;
   border: 1px solid var(--border);
