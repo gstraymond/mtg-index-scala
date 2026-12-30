@@ -29,4 +29,9 @@ ansible-playbook playbook.yml -i hosts.ini
 
 # Release
 
-Bump version, `sbt dist` and create release on github 
+Bump version, `sbt dist` and create release on github.
+
+For the static site (OVH, manual upload): upload `www/` to the hosting. Cache policy
+(set in `www/.htaccess`): HTML is served `no-cache` (always revalidated, so a new
+deploy is picked up immediately); JS/CSS are cached 15 minutes then revalidated, so
+changes propagate within 15 minutes.
