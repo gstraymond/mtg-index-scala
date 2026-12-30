@@ -125,8 +125,8 @@ export function startSearch(facetSizes) {
 // are "token-…", "edition-…", "artist-…", "special-…". (Classifying on `_source` alone
 // misses editions without a stdEditionCode, e.g. "Planechase 2012 Planes").
 // Editions carrying a stdEditionCode also expose it as `code` for the set icon.
-// Selection behaviour (see app.js onSelectSuggestion): an edition applies the
-// Set facet (no text search); a card puts its name in the text search and its
+// Selection behaviour (see app.js onSelectSuggestion): an edition/artist applies
+// the Set/Artist facet (no text search); a card puts its name in the text search and its
 // type words in the Type facet; tokens/plain text stay a text search. Plain
 // prefix matching on purpose: the Android app's fuzzy completion measurably
 // degrades suggestions on this index (exact prefix matches and editions get

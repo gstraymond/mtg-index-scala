@@ -249,8 +249,8 @@ function commitText(value) {
 // first (otherwise they accumulate with the suggestion and give incoherent
 // results). The search text arrives pre-quoted from autocomplete.js commit():
 // multi-word terms become a phrase ("Power 9" hits the Power Nine, while bare
-// Power 9 — Power AND 9 — surfaces unrelated cards), an edition clears it and
-// applies the Set facet, a card also adds its type words to the Type facet,
+// Power 9 — Power AND 9 — surfaces unrelated cards), an edition/artist clears it
+// and applies the Set/Artist facet, a card also adds its type words to the Type facet,
 // tokens/plain text stay a text search.
 function onSelectSuggestion(item, textValue) {
   // Drop focus so the mobile virtual keyboard closes on submit.
@@ -258,6 +258,9 @@ function onSelectSuggestion(item, textValue) {
   state.filters.clear();
   if (item.kind === 'edition') {
     state.filters.set('editions.exact', new Set([item.title]));
+    state.text = '';
+  } else if (item.kind === 'artist') {
+    state.filters.set('artists.exact', new Set([item.title]));
     state.text = '';
   } else if (item.kind === 'card') {
     state.text = textValue;
