@@ -119,10 +119,10 @@ export function startSearch(facetSizes) {
 }
 
 // Title autocomplete via the completion suggester on the `autocomplete` index.
-// The `suggest` field pools card titles, frequent tokens, editions and specials
+// The `suggest` field pools card titles, frequent tokens, editions, artists and specials
 // (as in the Android app). Kind comes from the document id prefix (see
-// EsAutocompleteIndexer): cards have no prefix, while tokens/editions/specials
-// are "token-…", "edition-…", "special-…". (Classifying on `_source` alone
+// EsAutocompleteIndexer): cards have no prefix, while tokens/editions/artists/specials
+// are "token-…", "edition-…", "artist-…", "special-…". (Classifying on `_source` alone
 // misses editions without a stdEditionCode, e.g. "Planechase 2012 Planes").
 // Editions carrying a stdEditionCode also expose it as `code` for the set icon.
 // Selection behaviour (see app.js onSelectSuggestion): an edition applies the
@@ -167,6 +167,7 @@ export async function autocomplete(text, size = 10) {
     const id = o._id || '';
     const src = o._source || {};
     if (id.startsWith('edition-')) results.push({ kind: 'edition', title, code: src.stdEditionCode || null });
+    else if (id.startsWith('artist-')) results.push({ kind: 'artist', title });
     else if (id.startsWith('token-') || id.startsWith('special-')) results.push({ kind: 'token', title });
     else if (src.type) results.push({ kind: 'card', title, type: src.type });
     else results.push({ kind: 'token', title });

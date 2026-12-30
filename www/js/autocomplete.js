@@ -80,10 +80,11 @@ export function attachAutocomplete(input, onSelect, onSearch, onClear) {
         const icon = setSymbolImg(item.code);
         if (icon) option.insertBefore(icon, title);
       }
-      // Cards show their type line; editions are labelled; tokens stay plain.
+      // Cards show their type line; editions/artists are labelled; tokens stay plain.
       let meta = null;
       if (item.kind === 'card' && item.type) meta = item.type;
       else if (item.kind === 'edition') meta = t('acEdition');
+      else if (item.kind === 'artist') meta = t('acArtist');
       if (meta) {
         const span = document.createElement('span');
         span.className = 'autocomplete-type';
