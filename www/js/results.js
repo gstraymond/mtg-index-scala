@@ -137,7 +137,7 @@ export function renderResults(container, hits, opts) {
       fallback.textContent = title;
       face.appendChild(fallback);
     }
-    face.addEventListener('click', () => onOpenDetails(card));
+    face.addEventListener('click', () => onOpenDetails(card, hit._id));
 
     // Loupe (bottom-right): open this card fullscreen, bypassing the details
     // dialog. Sibling of the face button, so no nested buttons.

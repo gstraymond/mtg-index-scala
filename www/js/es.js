@@ -89,6 +89,11 @@ export function searchCards(state) {
   return uriSearch(SEARCH_URL, buildSource(state));
 }
 
+// Fetch one card document by its ES _id (deep link: ?card=<id> opens its detail).
+export function fetchCardById(id) {
+  return uriSearch(SEARCH_URL, { query: { ids: { values: [id] } }, size: 1 });
+}
+
 // Start search (Android parity, SearchOptions.START_SEARCH_OPTIONS): match_all.
 // Used on the default screen to derive the newest edition (app.js
 // renderLatestEdition). Several hits are fetched (sorted by newest publication
