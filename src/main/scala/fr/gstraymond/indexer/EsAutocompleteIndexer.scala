@@ -16,6 +16,7 @@ object EsAutocompleteIndexer extends EsIndexer[MTGCard] {
     _ <- super.index(cards)
     _ <- indexSuggest("token", extractTokens(cards))
     _ <- indexSuggest("edition", extractEditions(cards))
+    _ <- indexSuggest("artist", extractArtists(cards))
     _ <- indexSuggest("special", extractSpecials(cards))
   yield ()
 
@@ -85,6 +86,16 @@ object EsAutocompleteIndexer extends EsIndexer[MTGCard] {
         case (edition, Some(stdCode)) => Autocomplete(Suggest(edition, Some(2)), stdEditionCode = Some(stdCode))
         case (edition, _)             => Autocomplete(Suggest(edition, Some(2)))
       }
+
+  // Artists, weighted by how many cards each illustrated (drives completion ranking).
+  private def extractArtists(cards: Seq[MTGCard]): Seq[Autocomplete] =
+    cards
+      .flatMap(_.artists)
+      .groupBy(identity)
+      .view
+      .mapValues(_.size)
+      .toSeq
+      .map { case (artist, weight) => Autocomplete(Suggest(artist, Some(weight))) }
 
   private def extractSpecials(cards: Seq[MTGCard]): Seq[Autocomplete] =
     cards.flatMap(_.special).groupBy(_.toLowerCase).view.mapValues(_.size).toSeq.map { case (input, weight) =>
