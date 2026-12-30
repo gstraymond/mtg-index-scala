@@ -1,3 +1,13 @@
 RewriteEngine On
 RewriteCond %{SERVER_PORT} 80
 RewriteRule ^(.*)$ https://mtg-search.com/$1 [R,L]
+
+# HTML: always revalidate, so every new deploy is picked up immediately.
+<FilesMatch "\.html$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+
+# JS/CSS: 15-minute cache, then revalidate (Last-Modified) so changes propagate.
+<FilesMatch "\.(css|js)$">
+  Header set Cache-Control "public, max-age=900, must-revalidate"
+</FilesMatch>
