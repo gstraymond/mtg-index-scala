@@ -66,7 +66,7 @@ function $(id) {
   return document.getElementById(id);
 }
 
-function init() {
+async function init() {
   // Restore the shareable state from the URL (text, filters, lang, theme).
   const parsed = parseQuery(location.search);
   state.text = parsed.text;
@@ -139,8 +139,8 @@ function init() {
   }, { rootMargin: '300px' });
   scrollObserver.observe(els.loadMore);
 
-  search();
-  if (state.card) openCardFromUrl(state.card);
+  await search();
+  await syncDetailModal();
 }
 
 function applyChromeText() {
@@ -224,7 +224,7 @@ function pushUrl() {
 
 // Restore state from the current URL (back/forward navigation). lang/theme come
 // from the history state object (precise); text/filters from the query string.
-function applyUrlState(historyState) {
+async function applyUrlState(historyState) {
   const parsed = parseQuery(location.search);
   state.text = parsed.text;
   state.filters = parsed.filters;
@@ -236,8 +236,8 @@ function applyUrlState(historyState) {
   document.documentElement.dataset.theme = state.theme;
   applyChromeText();
   applyThemeUI(state.theme);
-  search();
-  syncDetailModal();
+  await search();
+  await syncDetailModal();
 }
 
 function commitText(value) {
@@ -339,7 +339,7 @@ function handleDetailClose() {
   }
 }
 
-// Fetch a card by its ES _id and open its detail (deep link / share).
+// Fallback: fetch a card by its ES _id when it is not among the loaded results.
 async function openCardFromUrl(id) {
   try {
     const data = await fetchCardById(id);
@@ -348,10 +348,22 @@ async function openCardFromUrl(id) {
   } catch { /* unresolvable id: leave the page as-is */ }
 }
 
-// Match the open dialog to state.card after a URL navigation (back/forward).
-function syncDetailModal() {
-  if (state.card && !isModalOpen()) openCardFromUrl(state.card);
-  else if (!state.card && isModalOpen()) closeModal();
+// Align the detail dialog with the URL after a navigation (back/forward) or on
+// load. The card is read from the already-loaded results when it is among them;
+// otherwise it is fetched by id — a request is made only when the card is not in
+// memory, so a bare ?card= opens via fetch too.
+async function syncDetailModal() {
+  if (!state.card) {
+    if (isModalOpen()) closeModal();
+    return;
+  }
+  if (isModalOpen()) return;
+  const hit = state.cards.find((h) => h._id === state.card);
+  if (hit) {
+    showDetails(hit._source);
+    return;
+  }
+  await openCardFromUrl(state.card);
 }
 
 // Edition name clicked in the detail dialog: search the complete edition.
